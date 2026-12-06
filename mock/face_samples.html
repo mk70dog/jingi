@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>顔の絵の使い方サンプル</title>
+<style>
+body{margin:0;background:#120f0c;color:#f3ead8;font-family:"Hiragino Mincho ProN","Noto Serif JP",serif}
+.sc{position:relative;width:1133px;height:640px;overflow:hidden;margin:0 0 20px;background:#000}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lab{position:absolute;left:12px;top:10px;background:rgba(0,0,0,.65);padding:4px 12px;border-left:4px solid #b08d57;font-size:18px;z-index:3}
+.panel{position:absolute;left:0;right:0;bottom:0;background:rgba(18,14,10,.92);border-top:1px solid #5a4a36;padding:10px 14px;font-size:15px;line-height:1.6}
+button{font:inherit;font-size:14px;background:#2a2118;color:#f3ead8;border:1px solid #8a7350;border-radius:6px;padding:5px 10px}
+.f{border-radius:6px;object-fit:cover;border:1px solid #8a7350}
+.sil{display:inline-block;background:#3a2e22;border-radius:6px;border:1px solid #8a7350}
+.dim{color:#b9ab90}.gold{color:#e8c27a}
+</style></head><body>
+
+<!-- 1 店の中:いる者を顔つきで -->
+<div class="sc" id="s1"><img class="bg" src="../img/b_koryoriya.jpg"><div class="lab">サンプル1 店の中:「店にいる者」を顔つきで</div>
+<div class="panel"><b style="font-size:18px">小料理屋 ひさご</b> <span class="dim">中通り・山守組のシマ(夜)</span>
+<div>店の者「奥の座敷はあいとるよ。話を聞かれとうない客がよう使うてじゃ。」</div>
+<div style="display:flex;gap:14px;margin-top:8px">
+ <div style="display:flex;gap:10px;align-items:center;background:#1e1712;border:1px solid #5a4a36;border-radius:8px;padding:8px;flex:1">
+  <img class="f" src="../img/c_yamamori_yoshio.jpg" width="84" height="84"><div><b>山守義雄</b> <span class="dim">山守組・組長</span><div>「金の話は、あとでゆっくりしようや。のう。」</div><div style="margin-top:4px"><button>話す(手番1)</button> <button>上に顔を出す</button></div></div></div>
+ <div style="display:flex;gap:10px;align-items:center;background:#1e1712;border:1px solid #5a4a36;border-radius:8px;padding:8px;flex:1">
+  <img class="f" src="../img/c_makihara_masakichi.jpg" width="84" height="84"><div><b>槙原政吉</b> <span class="dim">山守組・幹部</span><div>「ま、まあ、落ち着きんさいや。」</div><div style="margin-top:4px"><button>話す(手番1)</button> <button>引き抜く(見こみ24%)</button></div></div></div>
+</div></div></div>
+
+<!-- 2 山守と七人:顔の一覧 -->
+<div class="sc" id="s2"><img class="bg" src="../img/b_jimusho2.jpg" style="filter:brightness(.35)"><div class="lab">サンプル2 「山守と七人」を顔の一覧に</div>
+<div style="position:absolute;left:0;right:0;top:60px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:0 24px">
+</div></div>
+
+<!-- 3 呼び出し:山守の顔を大きく -->
+<div class="sc" id="s3"><img class="bg" src="../img/b_jimusho1.jpg"><div class="lab">サンプル3 山守からの呼び出し(顔を大きく)</div>
+<img class="f" src="../img/c_yamamori_yoshio.jpg" style="position:absolute;left:40px;bottom:30px;width:300px;height:300px;border-width:2px;box-shadow:0 0 30px #000">
+<div class="panel" style="left:360px;bottom:30px;right:24px;border:1px solid #8a7350;border-radius:8px">
+<div class="dim" style="font-size:13px">昭和24年10月中旬</div>
+<div style="font-size:19px"><b>山守義雄</b>「わしゃあ、あんたらのためを思うて言うとるんで。……土居組の上田町を、取ってきてくれんかいのう。」</div>
+<div style="margin-top:6px" class="gold">山守の命令:6旬のうちに、土居組の上田町を取る</div>
+<div style="margin-top:8px"><button>引き受ける</button> <button>あとで返事をする</button></div></div></div>
+
+<!-- 4 組の画面・人物帳:カード -->
+<div class="sc" id="s4"><img class="bg" src="../img/kure_mono.jpg" style="filter:brightness(.3)"><div class="lab">サンプル4 人物帳:顔のカード(敵の組も)</div>
+<div id="cards" style="position:absolute;left:0;right:0;top:60px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:0 24px"></div></div>
+
+<!-- 5 危ない気配:ねらってくる者の顔 -->
+<div class="sc" id="s5"><img class="bg" src="../img/kure.jpg"><div class="lab">サンプル5 危ない気配:ねらってくる組の顔</div>
+<div class="panel" style="display:flex;gap:14px;align-items:center">
+<div style="position:relative"><img class="f" src="../img/c_doi_kiyoshi.jpg" width="110" height="110" style="filter:grayscale(.4) brightness(.8)"><div style="position:absolute;inset:0;border:3px solid #c0392b;border-radius:6px"></div></div>
+<div><b style="color:#e07060;font-size:18px">危ない気配</b><div>土居組の残りの者が、仕返しをねろうとる。(あと4旬)</div><div><b>土居清</b>「新しい組が、でかい顔をしよるのう。」</div>
+<div style="margin-top:6px"><button>身を隠す(手番1)</button> <button>待ち伏せする(手番1)</button></div></div></div></div>
+
+<script>
+const P=[['山守義雄','組長','c_yamamori_yoshio','わしが頭を下げとるんじゃけえ。'],['坂井鉄也','若頭',null,'組のことは、わしが仕切る。'],['広能昌三','幹部',null,'筋の通らん話には乗れん。'],['矢野修司','幹部','c_yano_shuji','なめられたら、しまいじゃ。'],['神原精一','幹部',null,'勝つ方につくだけじゃ。'],['槙原政吉','幹部','c_makihara_masakichi','あぶない橋は、わたらん。'],['山方新一','幹部',null,'静かに暮らせりゃええ。'],['新開宇市','新開組・組長','c_shinkai_uichi','坂井にゃ、ついていけん。']];
+const sil=s=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 56 56" style="border-radius:6px;border:1px solid #8a7350"><rect width="56" height="56" fill="#3a2e22"/><circle cx="28" cy="21" r="10" fill="#0d0a07"/><path d="M7 56c2-14 10-20 21-20s19 6 21 20z" fill="#0d0a07"/></svg>';
+const g=document.querySelector('#s2 div[style*=grid]');
+g.innerHTML=P.map(([n,r,f,k],i)=>'<div style="background:rgba(20,14,8,.85);border:1px solid #5a4a36;border-radius:8px;padding:8px;text-align:center">'+(f?'<img class="f" src="../img/'+f+'.jpg" width="150" height="150">':sil(150))+'<div><b>'+n+'</b></div><div class="dim" style="font-size:13px">'+r+(i==2?'・<span class="gold">自分</span>':'')+(i==4?'・<span style="color:#e07060">服役中</span>':'')+'</div><div style="font-size:12px">「'+k+'」</div></div>').join('');
+const C=[['土居清','土居組・組長','c_doi_kiyoshi',{腕:72,度胸:65,才覚:70,忠義:'-'},'野心家・慎重'],['大久保憲一','呉の長老','c_okubo_kenichi',{腕:40,度胸:50,才覚:80,忠義:'-'},'慎重'],['矢野修司','山守組・幹部','c_yano_shuji',{腕:68,度胸:78,才覚:45,忠義:55},'荒っぽい'],['新開宇市','新開組・組長','c_shinkai_uichi',{腕:66,度胸:60,才覚:55,忠義:45},'野心家'],['若杉寛','土居組・若頭',null,{腕:80,度胸:85,才覚:40,忠義:90},'義理堅い・荒っぽい'],['槙原政吉','山守組・幹部','c_makihara_masakichi',{腕:45,度胸:30,才覚:65,忠義:35},'二枚舌・臆病']];
+document.getElementById('cards').innerHTML=C.map(([n,r,f,st,t])=>'<div style="display:flex;gap:10px;background:rgba(20,14,8,.88);border:1px solid #5a4a36;border-radius:8px;padding:8px">'+(f?'<img class="f" src="../img/'+f+'.jpg" width="110" height="110">':sil(110))+'<div style="font-size:14px"><b style="font-size:16px">'+n+'</b><div class="dim">'+r+'</div>'+Object.entries(st).map(([k,v])=>k+' <b class="gold">'+v+'</b>').join(' ')+'<div class="dim">'+t+'</div><div style="font-size:12px">●会うたことがある</div></div></div>').join('');
+</script></body></html>
