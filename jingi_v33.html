@@ -1,0 +1,2477 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>呉-21</title>
+<meta name="apple-mobile-web-app-title" content="呉-21">
+<meta name="application-name" content="呉-21">
+<style>
+:root{--bar:46px;--ink:#f3ead8;--dim:#b9ab90;--bg:#120f0c;--panel:rgba(18,14,10,.92);--line:#5a4a36;--red:#c0392b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;overflow:hidden}
+button{font:inherit;color:var(--ink);background:#3a2c1f;border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;min-height:36px}
+button:active{background:#5a4430}
+button.main{background:#7a1f16;border-color:#a33}
+button:disabled{opacity:.4}
+#bar{position:relative;z-index:30;height:var(--bar);display:flex;align-items:center;gap:8px;padding:0 10px;background:#0b0907;border-bottom:1px solid var(--line);white-space:nowrap;overflow-x:auto}
+#bar .info{font-size:15px;margin-right:auto;display:flex;gap:14px;align-items:center}
+#bar .info b{color:#e8c27a}
+#wrap{position:absolute;top:var(--bar);left:0;right:0;bottom:0;display:flex;align-items:flex-start;justify-content:center;overflow:hidden}
+#stage{position:relative;width:min(100vw,calc((100vh - var(--bar)) * 16 / 9));width:min(100vw,calc((100dvh - var(--bar)) * 16 / 9));max-height:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
+#stage img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+#title{position:absolute;left:10px;top:8px;background:rgba(0,0,0,.6);padding:4px 12px;border-radius:4px;font-size:18px;letter-spacing:.1em;z-index:5}
+#back{position:absolute;right:10px;top:8px;z-index:6}
+.spot{position:absolute;z-index:3;border:2px solid transparent;border-radius:6px;cursor:pointer}
+.spot:hover,.spot.hl{border-color:rgba(255,220,150,.8);background:rgba(255,220,150,.08)}
+.spot .lab{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.72);padding:2px 8px;border-radius:4px;font-size:14px;white-space:nowrap;border-left:4px solid #888}
+.mk{position:absolute;z-index:4;transform:translate(-50%,-50%);cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.mk .dot{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 8px #000}
+.mk .nm{margin-top:3px;background:rgba(0,0,0,.75);padding:1px 7px;border-radius:4px;font-size:13px;white-space:nowrap}
+.mk.lock .dot{background:#556b2f!important;border-style:dashed}
+#panel{position:absolute;left:0;right:0;bottom:0;z-index:10;background:var(--panel);border-top:1px solid var(--line);padding:10px 14px;max-height:62%;overflow:auto;font-size:15px;line-height:1.6;display:none}
+#panel.show{display:block}
+#panel h3{margin:0 0 4px;font-size:18px}
+#panel .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#panel table{border-collapse:collapse;font-size:14px}
+#panel td,#panel th{padding:2px 8px;border-bottom:1px solid #3a3025;text-align:left}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;font-size:13px;margin-right:4px}
+.mem{display:inline-flex;align-items:center;gap:4px;margin:2px 8px 2px 0}
+#log{position:absolute;left:10px;bottom:10px;z-index:5;max-width:46%;font-size:13px;line-height:1.5;pointer-events:none}
+#log div{background:rgba(0,0,0,.65);margin-bottom:3px;padding:2px 8px;border-radius:4px}
+#kanban{position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;color:#1a120a;font-weight:bold;letter-spacing:.2em;pointer-events:none;text-shadow:0 0 1px #fff}
+.closebtn{float:right}
+#panel table.gumi td,#panel table.gumi th{padding:2px 5px;font-size:13px}
+#top{display:none;position:fixed;inset:0;z-index:60;background:#000 url(img/title.jpg) 65% center/cover}
+#top .tleft{position:absolute;left:0;top:0;bottom:0;width:min(46%,480px);padding:4vh 34px 14px;display:flex;flex-direction:column;background:linear-gradient(90deg,rgba(10,12,22,.94) 0%,rgba(10,12,22,.88) 70%,rgba(10,12,22,0) 100%)}
+#top .tlogo{font-size:clamp(40px,7vh,64px);font-weight:900;color:#f2ece0;letter-spacing:.08em;text-shadow:0 2px 8px #000;line-height:1.1}
+#top .tsub{color:#c9b38a;font-size:15px;letter-spacing:.2em;margin-top:6px}#top .tsub span{color:#f2ece0}
+#top .tmenu{margin-top:auto;border-bottom:1px solid rgba(255,255,255,.15)}
+#top .tmi{display:flex;align-items:center;gap:14px;border-top:1px solid rgba(255,255,255,.15);padding:14px 4px;cursor:pointer;min-height:58px}
+#top .tmi:active{background:rgba(255,255,255,.06)}
+#top .tmi.dis{opacity:.45}
+#top .tmi.back{justify-content:center;color:#c9b38a}
+#top .dia{color:#d8b45a;font-size:14px}
+#top .tml{font-size:24px;font-weight:900;color:#f2ece0;letter-spacing:.06em;white-space:nowrap}
+#top .tmd{font-size:13px;color:#d8cfbd;line-height:1.4}
+#top .tfoot{display:flex;gap:10px;margin-top:14px}#top .tfoot button{border-radius:20px;background:transparent;border-color:#b9a98a;font-size:14px}
+#top .tcredit{position:absolute;right:10px;bottom:8px;font-size:12px;color:#d8cfbd;opacity:.75}
+#tpop .tpopin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,640px);max-height:80vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;z-index:70;font-size:15px;line-height:1.6}
+#tpop table{border-collapse:collapse;font-size:13px}#tpop td,#tpop th{padding:2px 6px;border-bottom:1px solid #3a3025;text-align:left}
+#tpop .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+@media (max-width:820px){#top .tleft{width:100%;background:linear-gradient(90deg,rgba(10,12,22,.92),rgba(10,12,22,.6))}}
+@media (max-height:500px){#top .tleft{padding-top:10px}#top .tlogo{font-size:34px}#top .tmi{padding:6px 4px;min-height:40px}#top .tml{font-size:18px}}
+body.big #panel{font-size:17px}body.big #panel h3{font-size:20px}body.big #panel table{font-size:16px}body.big #bar .info{font-size:16px}body.big #log{font-size:15px}
+
+#stage img.bg.yoru{filter:brightness(.42) saturate(.65) contrast(1.1)}
+.spot.closed .lab{opacity:.55}
+.spot.lit .lab{box-shadow:0 0 10px 3px rgba(255,200,90,.75);background:rgba(60,40,10,.85)}
+.yorubtn{position:absolute;left:10px;top:48px;z-index:6;font-size:14px;min-height:32px;padding:4px 10px;background:rgba(20,14,10,.75)}
+.yoji{position:absolute;right:10px;bottom:10px;z-index:6;background:#7a1f16;border-color:#a33}
+.ttl{position:absolute;top:3%;left:0;right:0;text-align:center;color:#f2ece0;font-weight:900;font-size:min(10vw,15vh);letter-spacing:.08em;text-shadow:0 0 24px rgba(0,0,0,.9),0 2px 4px #000;pointer-events:none}
+.ttl2{position:absolute;top:calc(5% + min(13vw,19vh));left:0;right:0;text-align:center;color:#d8cfbd;font-size:min(2.4vw,3.4vh);letter-spacing:.5em;text-shadow:0 0 8px #000;pointer-events:none}
+.ttlb{position:absolute;bottom:7%;left:0;right:0;display:flex;gap:18px;justify-content:center;z-index:6}
+.ttlb button{font-size:18px;padding:12px 28px;background:rgba(20,14,10,.6);border-color:#b9a98a}
+@media (max-width:820px){#bar .info{font-size:13px;gap:8px}#bar{gap:6px;padding:0 6px}#bar button{padding:6px 9px}}
+@media (max-width:700px){#bar .info{font-size:13px;gap:8px}.spot .lab{font-size:11px}.mk .nm{font-size:11px}.mk .dot{width:18px;height:18px}}
+#ev{position:absolute;inset:0;z-index:20;display:none;background:#000}
+#ev.show{display:block}
+#ev .eimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(.55) contrast(1.05) brightness(.95)}
+#ev .eimg.plain{filter:sepia(.8) brightness(.7) blur(1px)}
+#ev .etitle{position:absolute;left:12px;top:10px;background:rgba(0,0,0,.65);padding:4px 12px;border-left:4px solid #b08d57;font-size:17px;color:#f0e2c4}
+#ev .ebox{position:absolute;left:0;right:0;bottom:0;max-height:60%;overflow:auto;background:rgba(20,14,8,.9);border-top:1px solid #8a7350;padding:8px 14px;font-size:15px;line-height:1.6}
+#ev .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.eline{display:flex;gap:10px;align-items:flex-start;margin:4px 0}
+.enar{color:#d8c9a8;font-style:italic}
+.ewho{display:flex;flex-direction:column;align-items:center;font-size:11px;color:#b9ab90;flex:none;width:58px}
+.eface,.esil{width:52px;height:52px;border-radius:6px;object-fit:cover;border:1px solid #8a7350;filter:sepia(.25)}
+.etext{padding-top:4px}
+.eres{margin-top:6px;color:#e8c27a}
+.yorubtn.br{left:auto;top:auto;right:10px;bottom:10px}.dangerbtn.br{left:auto;top:10px;right:10px}
+.mk.tagmk{transform:translate(-50%,-100%);align-items:stretch}
+.tagmk .tag{display:flex;align-items:stretch;background:rgba(12,9,6,.88);border:1px solid #8a7350;border-radius:4px;box-shadow:0 2px 8px #000;white-space:nowrap;overflow:hidden}
+.tagmk .tag .bar{width:8px;background:var(--c);flex:none}
+.tagmk .tag .tx{padding:2px 8px 3px;line-height:1.25}
+.tagmk .tag .tx b{display:block;font-size:14px;color:#f3ead8}
+.tagmk .tag .tx span{display:block;font-size:11px;color:#b9ab90}
+.tagmk .tag .ic{padding:0 6px;display:flex;align-items:center;font-size:12px;color:#e8c27a;border-left:1px solid #3a3025}
+.tagmk .pin{width:2px;height:10px;background:#8a7350;margin:0 auto}
+.tagmk .pt{width:8px;height:8px;border-radius:50%;background:var(--c);margin:0 auto;box-shadow:0 0 6px #000}
+.tagmk.mine .tag{border-color:#e8c27a}.tagmk.mine .tag .tx b{color:#e8c27a}
+.tagmk.danger .tag{border:2px solid #e05040;box-shadow:0 0 10px #c0392b}
+.tagmk.off .tag{opacity:.7}.tagmk.off .tag .tx b{color:#9a907e}
+.tagmk.ura .tag{background:rgba(60,40,22,.92)}
+@media (max-width:820px),(max-height:500px){.tagmk .tag .tx span{display:none}.tagmk .tag .tx b{font-size:12px}.tagmk .tag .tx{padding:1px 6px 2px}.tagmk .tag .ic{font-size:11px;padding:0 4px}.tagmk .tag .bar{width:6px}}
+.fbox{border-radius:6px;object-fit:cover;border:1px solid #8a7350;flex:none;display:block}
+.pcards{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.pcard{display:flex;gap:8px;align-items:center;background:#1e1712;border:1px solid #5a4a36;border-radius:8px;padding:6px;flex:1 1 320px;min-width:0}
+.pcard .row{margin-top:4px!important}
+.pcard .kc{font-size:14px}
+.hgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.hcell{background:rgba(20,14,8,.85);border:1px solid #5a4a36;border-radius:8px;padding:6px;text-align:center;font-size:13px;line-height:1.4}
+.hcell .fbox{width:min(100%,92px);height:auto;aspect-ratio:1;margin:0 auto 2px}
+.hcell.me{border-color:#e8c27a}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:6px}
+.bcard{display:flex;gap:8px;background:#1e1712;border:1px solid #5a4a36;border-radius:8px;padding:6px;font-size:13px;line-height:1.45}
+.ycall{display:flex;gap:12px;align-items:flex-start}
+.ycall .fbox{width:min(170px,26vh);height:min(170px,26vh);border-width:2px}
+.ycall .ysay{font-size:17px}
+.dface{position:relative;flex:none}.dface .fbox{filter:grayscale(.4) brightness(.85);border:3px solid #c0392b}
+.dangerbtn{position:absolute;left:10px;top:86px;z-index:6;font-size:14px;min-height:32px;padding:4px 10px;background:rgba(122,31,22,.85);border-color:#e07060;color:#fff}
+body.big #ev .ebox{font-size:17px}
+</style>
+</head>
+<body>
+<div id="bar">
+  <div class="info"><span id="date"></span><span id="teban"></span><span>貫禄 <b id="kan"></b></span><span>資金 <b id="money"></b></span><span>組員 <b id="mems"></b></span><span>シマ <b id="nshima"></b></span></div>
+  <button id="bZentai">広島へ</button>
+  <button id="bGumi">組</button>
+  <button id="bNext" class="main">旬を進める</button>
+  <button id="bMp" style="display:none">二人</button>
+  <button id="bMenu">≡</button>
+</div>
+<div id="wrap"><div id="stage">
+  <img class="bg" id="bg" alt="">
+  <div id="title"></div>
+  <button id="back">もどる</button>
+  <div id="layer"></div>
+  <div id="log"></div>
+  <div id="panel"></div>
+  <div id="ev"></div>
+</div></div>
+<div id="top"></div>
+<script>
+"use strict";
+// ===== 呉-21 v33 =====
+// 金額・確率はすべて推定(ゲーム用の仮の値)。出典つきの事実は引き継ぎ資料を参照。
+// 登場人物は映画5作の役名(FILM_ROWS)。俳優名・モデルの実名は入れない。
+const VERSION='v33', SAVE_KEY='jingi_save_v33', OLD_KEYS=['jingi_save_v32','jingi_save_v31','jingi_save_v30','jingi_save_v29','jingi_save_v28','jingi_save_v27','jingi_save_v26','jingi_save_v25','jingi_save_v24','jingi_save_v23','jingi_save_v22','jingi_save_v21','jingi_save_v20','jingi_save_v19','jingi_save_v18','jingi_save_v17','jingi_save_v16','jingi_save_v15b','jingi_save_v15','jingi_save_v14','jingi_save_v13','jingi_save_v12','jingi_save_v11','jingi_save_v10','jingi_save_v09b','jingi_save_v09','jingi_save_v08','jingi_save_v07','jingi_save_v06','jingi_save_v05','jingi_save_v04','jingi_save_v03','jingi_save_v02','jingi_save_v01'];
+const IMG=n=>'img/'+n;
+const FILM_YEARS=[0,1946,1950,1960,1963,1966];
+const MAX_FILM=2; // v11:広島を足した。2作目(広島死闘篇)の人は昭和25年から広島に現れる
+const FILM_NAMES=['','仁義なき戦い','広島死闘篇','代理戦争','頂上作戦','完結篇'];
+const END_YEAR=1956, END_MONTH=2; // v09:昭和31年2月の下旬で終わる(1作目の終わり)
+const JUN=['上旬','中旬','下旬'];
+const TEBAN_BASE=3, TEBAN_MAX=5;
+// v10:貫禄(ポイント)。数値はすべて推定の仮の値
+const KAN={shima:1,win:3,defend:2,tsutome:3,office:[0,5,10],lose:-5,dead:-3,hamon:-1,tetsuire:-2,enkiri:-10,moneyPer:10000,moneyMax:30};
+const RECORD_KEY='jingi_records';
+// ===== v12:シマの箱庭(ジオラマの上の店)=====
+// r=[左,上,右,下](絵の%)。kind で入ったときの断面図の絵と、できることが決まる
+const KIND_IMG={izakaya:'b_izakaya.jpg',koryoriya:'b_koryoriya.jpg',club:'b_club.jpg',kissaten:'b_kissaten.jpg',bakuchi:'b_bakuchiba.jpg',tokoya:'b_tokoya.jpg',tekkuzu:'b_tekkuzu.jpg',ryotei:'b_ryotei.jpg'};
+const SHOPS={
+ k_yamiichi:[{id:'yatai',name:'闇市の屋台',kind:'izakaya',r:[40,42,54,58]},{id:'kissa',name:'駅前の喫茶店',kind:'kissaten',r:[42,15,55,30]},{id:'shichi',name:'質屋',kind:'tekkuzu',r:[60,18,72,33]},{id:'soko',name:'倉庫の奥(賭場)',kind:'bakuchi',r:[3,35,19,55]},{id:'minato',name:'港の飲み屋',kind:'izakaya',r:[70,55,82,70]}],
+ k_sakaigawa:[{id:'izaka',name:'居酒屋',kind:'izakaya',r:[49,48,61,62]},{id:'cabaret',name:'キャバレー',kind:'club',r:[72,45,86,60]},{id:'koryo',name:'小料理屋',kind:'koryoriya',r:[41,29,53,44]},{id:'ryokan',name:'川ぞいの旅館(賭場)',kind:'bakuchi',r:[28,24,40,38]},{id:'toko',name:'床屋',kind:'tokoya',r:[64,62,75,76]}],
+ k_nakadori:[{id:'kissa',name:'中通りの喫茶店',kind:'kissaten',r:[29,68,40,81]},{id:'koryo',name:'小料理屋',kind:'koryoriya',r:[45,70,55,84]},{id:'toko',name:'床屋',kind:'tokoya',r:[56,70,64,85]},{id:'shichi',name:'質屋',kind:'tekkuzu',r:[18,64,28,77]}],
+ k_kosho:[{id:'tsume',name:'荷役の詰め所',kind:'tekkuzu',r:[44,20,60,33]},{id:'kuzu',name:'鉄屑の置き場',kind:'tekkuzu',r:[61,40,73,53]},{id:'nomiya',name:'港の飲み屋',kind:'izakaya',r:[82,28,96,42]},{id:'funayado',name:'船宿(賭場)',kind:'bakuchi',r:[72,44,85,56]}],
+ k_kojo:[{id:'izaka',name:'長屋の居酒屋',kind:'izakaya',r:[7,30,20,44]},{id:'kissa',name:'工場前の喫茶店',kind:'kissaten',r:[26,19,36,32]},{id:'kuzu',name:'鉄屑屋',kind:'tekkuzu',r:[55,55,68,67]},{id:'toko',name:'床屋',kind:'tokoya',r:[19,83,31,96]}],
+ k_yamate:[{id:'koryo',name:'坂の小料理屋',kind:'koryoriya',r:[51,51,63,63]},{id:'toko',name:'床屋',kind:'tokoya',r:[72,39,83,52]},{id:'ryokan',name:'山手の旅館(賭場)',kind:'bakuchi',r:[85,31,97,43]},{id:'kissa',name:'喫茶店',kind:'kissaten',r:[59,60,71,71]}],
+ h_ekimae:[{id:'nomiya',name:'駅前の飲み屋',kind:'izakaya',r:[29,42,41,55]},{id:'yatai',name:'闇市の屋台',kind:'izakaya',r:[40,65,53,78]},{id:'shichi',name:'質屋',kind:'tekkuzu',r:[72,40,83,52]},{id:'kissa',name:'駅前の喫茶店',kind:'kissaten',r:[61,18,73,30]},{id:'ryokan',name:'川ぞいの旅館(賭場)',kind:'bakuchi',r:[4,67,17,82]}],
+ h_nagarekawa:[{id:'club',name:'クラブ',kind:'club',r:[50,57,63,70]},{id:'koryo',name:'小料理屋',kind:'koryoriya',r:[41,27,52,40]},{id:'cabaret',name:'キャバレー',kind:'club',r:[51,78,63,90]},{id:'ryokan',name:'旅館(賭場)',kind:'bakuchi',r:[39,59,50,72]},{id:'kissa',name:'喫茶店',kind:'kissaten',r:[43,43,54,56]}],
+ h_minami:[{id:'nomiya',name:'飲み屋',kind:'izakaya',r:[57,67,67,80]},{id:'koryo',name:'小料理屋',kind:'koryoriya',r:[39,17,51,30]},{id:'toko',name:'床屋',kind:'tokoya',r:[29,39,39,52]},{id:'funayado',name:'船宿(賭場)',kind:'bakuchi',r:[68,67,77,80]}],
+ h_yakeato:[{id:'barrack',name:'バラックの飲み屋',kind:'izakaya',r:[40,49,49,62]},{id:'yatai',name:'闇の屋台',kind:'izakaya',r:[33,71,45,82]},{id:'zaimoku',name:'材木置き場',kind:'tekkuzu',r:[19,49,36,62]},{id:'kuzu',name:'鉄屑屋',kind:'tekkuzu',r:[49,84,57,96]}],
+ h_yokogawa:[{id:'tonya',name:'野菜の問屋',kind:'tekkuzu',r:[59,19,77,30]},{id:'nomiya',name:'駅前の飲み屋',kind:'izakaya',r:[43,49,53,60]},{id:'toko',name:'床屋',kind:'tokoya',r:[35,61,45,72]},{id:'kissa',name:'喫茶店',kind:'kissaten',r:[49,39,59,50]},{id:'ryokan',name:'旅館(賭場)',kind:'bakuchi',r:[19,69,29,82]}],
+ h_ujina:[{id:'tsume',name:'荷役の詰め所',kind:'tekkuzu',r:[37,43,55,60]},{id:'funayado',name:'船宿(賭場)',kind:'bakuchi',r:[61,45,79,58]},{id:'nomiya',name:'港の飲み屋',kind:'izakaya',r:[51,25,58,40]},{id:'soko',name:'密輸の倉庫',kind:'tekkuzu',r:[84,43,96,60]}],
+};
+// 呉・中通りの裏通り(前からの箱庭)の店も、人が出入りする店として数える
+const URA_SHOPS=['koryoriya','club','izakaya','kissaten','bakuchi','tokoya','tekkuzu'];
+function allShops(){
+  const L=[];
+  Object.keys(SHOPS).forEach(sid=>{const d=def(sid);if(!townOn(d.town))return;SHOPS[sid].forEach(sh=>L.push({gid:sid+':'+sh.id,sid,town:d.town,sh}))});
+  BLD.filter(b=>URA_SHOPS.includes(b.id)).forEach(b=>L.push({gid:'ura:'+b.id,sid:'k_nakadori',town:'kure',sh:{id:b.id,name:b.name,kind:b.kind==='mise'?b.id:b.kind}}));
+  return L;
+}
+function shopByGid(gid){return allShops().find(x=>x.gid===gid)}
+// 店の主人の一言(Claude が書いた広島弁。映画の台詞ではない)
+const HITOKOTO={
+ izakaya:['今夜も客は少ないのう。酒が薄い言われるんじゃ。','あんたら、ツケはきかんけえの。','復員してきた若いのが、毎晩ここで管を巻いとるよ。','焼酎ならあるで。何でできとるかは聞かんでくれ。'],
+ koryoriya:['奥の座敷はあいとるよ。話を聞かれとうない客がよう使うてじゃ。','ええ魚が入ったんよ。たまには食うていきんさい。','女将はなんも見とらん、なんも聞いとらん。そういうことにしといて。'],
+ club:['楽団が来る日は満員よ。進駐軍の兵隊さんもくるけえね。','ここで暴れたら、二度と敷居はまたがせんけえね。','ええ顔の客ほど、勘定のときに顔色が変わるんよ。'],
+ kissaten:['コーヒーいうても代用品よ。豆が入りゃええんじゃが。','奥の席は、ひそひそ話の客ばっかりよ。','新聞なら読んでいきんさい。物騒な話ばっかりじゃけど。'],
+ bakuchi:['今夜は大きい張りが出そうじゃのう。','警察の旦那が見回りに来た日は、ようけ寝たふりをするんよ。','負けがこんだ客が、刃物を出さにゃええが。'],
+ tokoya:['ひげを当たっとる間は、だれでも無防備じゃけえのう。','この椅子に座った客は、ようしゃべるんよ。','あそこの組の若いのが、えらい羽振りがええらしいで。'],
+ tekkuzu:['鉄はなんぼでも売れるよ。出どころは聞かんことにしとる。','重いもんを運ぶ若いのが足らんのじゃ。','帳面はつけとらん。つけたら困る人がおるけえ。'],
+ ryotei:['旦那衆の寄り合いは、いつも奥の間でしてじゃ。','手打ちの席なら、うちが一番よ。'],
+};
+function eraLine(town){
+  const y=S.y,m=S.m;
+  if(y<=1948&&rnd()<0.5)return '闇市の取り締まりが、また厳しゅうなったらしいで。';
+  if((y===1950&&m>=7)||(y>=1951&&y<=1953)){if(rnd()<0.4)return '朝鮮で戦争が始まってから、港の仕事がようけ増えたのう。'}
+  if((y>1951||(y===1951&&m>=8))&&rnd()<0.3)return 'ヒロポンの取り締まりが始まったけえ、売り買いしよる者は気をつけにゃいけんで。';
+  if(town==='hiro'&&keirinOpen()&&rnd()<0.3)return '競輪場ができてから、宇品の方はえらい人出よ。';
+  return null;
+}
+function hitokoto(kind,town){const e=eraLine(town);if(e)return e;const L=HITOKOTO[kind]||HITOKOTO.izakaya;return L[Math.floor(rnd()*L.length)]}
+
+// ===== v12:昼と夜 =====
+// 昼に開く店/夜に開く店(小料理屋はどちらも)
+const OPEN={hiru:['tokoya','kissaten','tekkuzu','koryoriya'],yoru:['izakaya','club','bakuchi','koryoriya','ryotei']};
+function isYoru(){return !!(S&&S.yoru)}
+function shopOpen(kind){return OPEN[isYoru()?'yoru':'hiru'].includes(kind)}
+function setYoru(v){S.yoru=!!v;save();render()}
+// ===== v12:人の出入り(旬ごとに決める)=====
+function personTown(p){if(p.npc)return null;if(p.gang===P())return S.town==='hiro'&&townOn('hiro')?'hiro':'kure';const D=GANG_DEF[p.gang];return D?D.town:null}
+function computeWhere(){
+  const W={};const shops=allShops();
+  Object.values(S.people).forEach(p=>{
+    if(p.self||p.st!=='元気')return;
+    if(rnd()>0.4)return;
+    let t=personTown(p);if(!t)t=pick(towns());if(!townOn(t))return;
+    const slot=rnd()<0.55?'yoru':'hiru';
+    let cand=shops.filter(x=>x.town===t&&OPEN[slot].includes(x.sh.kind));
+    if(p.gang&&p.gang!=='町'){const mine=cand.filter(x=>S.shima[x.sid].owner===p.gang);if(mine.length&&rnd()<0.6)cand=mine}
+    if(!cand.length)return;
+    const x=pick(cand);(W[x.gid+'|'+slot]=W[x.gid+'|'+slot]||[]).push(p.name);
+  });
+  S.where=W;S.whereTurn=S.turn;
+}
+function peopleAt(gid){if(S.whereTurn!==S.turn)computeWhere();return (S.where[gid+'|'+(isYoru()?'yoru':'hiru')]||[]).map(n=>S.people[n]).filter(p=>p&&p.st==='元気'&&!p.self)}
+// ===== v12:ネタ(店に落ちている、手番なしで拾える)=====
+function makeNeta(){
+  if(!S.neta)S.neta={};
+  Object.keys(S.neta).forEach(k=>{if(S.neta[k].until<S.turn)delete S.neta[k]});
+  const shops=allShops();const n=rnd()<0.5?1:rnd()<0.5?2:0;
+  for(let i=0;i<n;i++){
+    const x=pick(shops);if(S.neta[x.gid])continue;
+    const r=rnd();let nt;
+    if(r<0.45){const t=SHIMA_DEF.filter(d=>townOn(d.town)&&S.shima[d.id].owner&&S.shima[d.id].owner!==P()&&S.shima[d.id].owner!=='gq');if(!t.length)continue;nt={type:'weak',target:pick(t).id}}
+    else if(r<0.7)nt={type:'raid'};
+    else nt={type:'money',amt:ri(1000,3000)};
+    nt.until=S.turn+3;S.neta[x.gid]=nt;
+  }
+}
+function netaAt(gid){return S.neta&&S.neta[gid]&&S.neta[gid].until>=S.turn?S.neta[gid]:null}
+function takeNeta(gid){
+  const nt=netaAt(gid);if(!nt)return null;delete S.neta[gid];
+  if(!S.netaSeen)S.netaSeen=0;S.netaSeen++;
+  let msg;
+  if(nt.type==='weak'){const d=def(nt.target);if(!S.weak)S.weak={};S.weak[nt.target]=S.turn+3;msg='ネタ:「'+gname(S.shima[nt.target].owner)+'の'+d.name+'は、いま手薄じゃ」(3旬のあいだ、そこの守りが弱い)'}
+  else if(nt.type==='raid'){S.raidWarn=S.turn+3;msg='ネタ:「近いうちに手入れがあるらしいで」(3旬のあいだ、手入れにあいにくい)'}
+  else if(nt.type==='naitsu'){const m=findMember(nt.who);if(m&&m.naitsu){m.naitsuKnown=true;msg='ネタ:「'+m.name+'が'+gname(m.naitsu)+'の者と会うとったで」(組の画面で問いつめられる)'}else msg='ネタ:たいした話はなかった。'}
+  else{S.money+=nt.amt;msg='ネタ:昔の貸しを返してもろうた。'+yen(nt.amt)+'。'}
+  addLog(msg);save();return msg;
+}
+// ===== v12:人と話す・引き抜く(手番1)=====
+function meet(p){if(!S.met)S.met={};S.met[p.name]=true}
+function talkTo(name){
+  const p=S.people[name];if(!p||p.st!=='元気'||!useTeban())return null;
+  meet(p);p.najimi=(p.najimi||0)+1;let msg;
+  if(p.npc){msg=p.name+'と話した。'+(rnd()<0.3?(()=>{const m=ri(500,1500);S.money+=m;return '「これは心づけよ」と '+yen(m)+' もろうた。'})():'町のようすを聞いた。')}
+  else if(p.gang===P()){p.chu=Math.min(100,p.chu+5);msg=p.name+'と酒をくみかわした。忠義が上がった。'}
+  else{const g=p.gang;msg=p.name+'('+gname(g)+')と話した。'+gname(g)+'は勢い'+(S.gangs[g]?gangPow(g):0)+'、シマ'+ownedBy(g).length+'つらしい。';
+    if(rnd()<0.25){const t=ownedBy(g).filter(d=>townOn(d.town));if(t.length){const d=pick(t);if(!S.weak)S.weak={};S.weak[d.id]=S.turn+3;msg+=' ぽろっと「'+d.name+'は手薄じゃ」ともらした。'}}}
+  {const k=kuchi(p.name);if(k)msg=p.name+'「'+k+'」 '+msg}
+  addLog(msg);if(isD())dOnTalk(name);if(nanOn())nanOnTalk(name);save();return msg;
+}
+function canPoach(p){return p&&!p.npc&&p.gang!==P()&&!/組長|会長/.test(p.rank||'')}
+function poachChance(p){let c=(60-p.chu)/100+(p.najimi||0)*0.08+((p.traits||[]).some(t=>t==='nimai'||t==='kane'||t==='ya')?0.1:0)-((p.traits||[]).includes('giri')?0.2:0);return Math.max(0.03,Math.min(0.7,c))}
+const POACH_COST=1500;
+function poach(name){
+  const p=S.people[name];if(!canPoach(p)||p.st!=='元気'||S.money<POACH_COST||!useTeban())return null;
+  meet(p);S.money-=POACH_COST;const g=p.gang;let msg;
+  if(rnd()<poachChance(p)){
+    p.gang=P();p.post=null;p.chu=50;p.rank=p.rank==='幹部'||p.rank==='若頭'?'幹部':'若い衆';
+    if(S.gangs[g])S.gangs[g].pow=Math.max(0,S.gangs[g].pow-5);
+    if(g===S.parent&&parentOK()){S.parentRel=Math.max(0,S.parentRel-15)}
+    msg=p.name+'を'+gname(g)+'から引き抜いた(支度金 '+yen(POACH_COST)+')。';addKan(P(),2,p.name+'を引き抜いた');
+  }else{
+    msg=p.name+'に断られた(支度金 '+yen(POACH_COST)+'はむだになった)。';
+    if(rnd()<0.3){if(!S.grudge)S.grudge={};S.grudge[g]=S.turn+3;setDanger(g,3,gname(g)+'の者が、こっちをうろついとる');msg+=' 話が'+gname(g)+'にもれた。しばらく狙われるかもしれん。'}
+  }
+  addLog(msg);save();return msg;
+}
+
+let AI_ATK=0.2; // v10:コンピューターの組が1旬に殴りこむ確率(v09 は0.13。呉だけで敵が弱すぎたので上げた)
+
+// 組:year=現れる年、parent=親の組、pow=もとの勢い、town=kure/hiro/kobe(kobe は地図にシマを持たない)
+const GANG_DEF={
+ yamamori:{name:'山守組',color:'#7f8c8d',town:'kure',year:1946,pow:150,office:'b_jimusho2.jpg',desc:'呉のずるがしこい親分の組。のちに多くの組の親になる。'},
+ doi:{name:'土居組',color:'#2e6fbf',town:'kure',year:1946,pow:180,office:'b_ryotei.jpg',desc:'呉の古い大きな組。料亭が本部。'},
+ ueda:{name:'上田組',color:'#16a085',town:'kure',year:1946,pow:70,office:'b_izakaya.jpg',desc:'愚連隊あがりの小さな組。'},
+ shinkai:{name:'新開組',color:'#a04000',town:'kure',year:1946,pow:60,parent:'yamamori',office:'b_jimusho1.jpg',desc:'山守組の幹部が持つ小さな組。'},
+ hirono:{name:'広能組',color:'#c0392b',town:'kure',year:1950,pow:90,parent:'yamamori',office:'b_jimusho1.jpg',desc:'呉の山手の小さな組。シマ2つ、組員7人から。'},
+ makihara:{name:'槙原組',color:'#b7950b',town:'kure',year:1960,pow:90,parent:'yamamori',office:'b_jimusho1.jpg',desc:'山守の腰ぎんちゃくの組。'},
+ ichioka:{name:'市岡組',color:'#cb4335',town:'kure',year:1966,pow:90,office:'b_jimusho1.jpg',desc:'のちの時代の呉の組。'},
+ muraoka:{name:'村岡組',color:'#8e44ad',town:'hiro',year:1946,pow:240,office:'b_jimusho2.jpg',desc:'広島でいちばん大きな博徒の組。'},
+ otomo_r:{name:'大友連合会',color:'#ca6f1e',town:'hiro',year:1946,pow:160,office:'b_teki_hiro.jpg',desc:'広島のテキ屋の組。'},
+ otomo:{name:'大友組',color:'#e08e0b',town:'hiro',year:1950,pow:110,parent:'otomo_r',office:'b_teki_hiro.jpg',desc:'テキ屋の息子が作った荒っぽい組。'},
+ tokimori:{name:'時森一派',color:'#717d7e',town:'hiro',year:1950,pow:40,office:'b_izakaya.jpg',desc:'大友組についた小さな一派。'},
+ uchimoto:{name:'打本組',color:'#2874a6',town:'hiro',year:1960,pow:120,office:'b_jimusho2.jpg',desc:'宇品の港の組。気の弱い親分。'},
+ hayakawa:{name:'早川組',color:'#1e8449',town:'hiro',year:1960,pow:80,parent:'uchimoto',office:'b_jimusho1.jpg',desc:'寝返りをくり返す組。'},
+ takeda:{name:'武田組',color:'#566573',town:'hiro',year:1963,pow:140,parent:'yamamori',office:'b_jimusho2.jpg',desc:'のちに山守組を継ぐ、切れ者の組。'},
+ eda:{name:'江田組',color:'#7d3c98',town:'hiro',year:1963,pow:90,parent:'yamamori',office:'b_jimusho1.jpg',desc:'山守系の荒っぽい組。'},
+ kawada:{name:'川田組',color:'#5d6d7e',town:'hiro',year:1963,pow:60,parent:'uchimoto',office:'b_jimusho1.jpg',desc:'打本の舎弟の組。'},
+ gisei:{name:'義西会',color:'#117a65',town:'hiro',year:1963,pow:110,office:'b_bakuchiba.jpg',desc:'中立を守る博徒の会。'},
+ kawano:{name:'河野組',color:'#6e2c00',town:'hiro',year:1966,pow:60,office:'b_jimusho1.jpg',desc:'のちの時代の小さな組。'},
+ akashi:{name:'明石組',color:'#1b2631',town:'kobe',year:1960,pow:400,office:'b_jimusho2.jpg',desc:'神戸の日本最大の組。広島の組の後ろだてになる。'},
+ shinwa:{name:'神和会',color:'#4a235a',town:'kobe',year:1960,pow:300,office:'b_jimusho2.jpg',desc:'明石組と張り合う神戸の組。'},
+};
+// 登場人物:[作品,役名,組,序列,(町の人の)ようす,性格]
+const FILM_ROWS=[[1,"山守義雄","yamamori","組長","",["nimai","kane","oku"]],[1,"山守利香","","組長","組長の妻",["kane"]],[1,"坂井鉄也","yamamori","若頭","",["ya","kyo"]],[1,"広能昌三","yamamori","幹部","",["giri"]],[1,"矢野修司","yamamori","幹部","",["kyo"]],[1,"神原精一","yamamori","幹部","",["nimai"]],[1,"槙原政吉","yamamori","幹部","",["nimai","oku"]],[1,"山方新一","yamamori","幹部","",["giri"]],[1,"新開宇市","shinkai","組長","",["ya"]],[1,"有田俊雄","yamamori","若い衆","",["kyo","ya"]],[1,"岩見益夫","yamamori","若い衆","",["giri"]],[1,"杉谷伸彦","yamamori","若い衆","",[]],[1,"川西保","yamamori","若い衆","",[]],[1,"新庄秋子","","若い衆","山方の女",[]],[1,"土居清","doi","組長","",["ya","shin"]],[1,"若杉寛","doi","若頭","",["giri","kyo"]],[1,"江波亮一","doi","若い衆","",[]],[1,"野方守","doi","若い衆","",[]],[1,"寺内八郎","doi","若い衆","",[]],[1,"貫田秀男","doi","若い衆","",[]],[1,"水谷文次","doi","若い衆","",[]],[1,"国弘鈴江","","若い衆","若杉の女(資料により国広とも)",[]],[1,"脇田登","shinkai","若い衆","",[]],[1,"上田透","ueda","組長","",["kyo"]],[1,"大久保憲一","","若い衆","",["shin"]],[1,"金丸昭一","","若い衆","",["kane"]],[1,"中原重人","","若い衆","",[]],[1,"中村捜査係長","","若い衆","",[]],[1,"加谷刑事","","若い衆","",[]],[1,"小室刑事","","若い衆","",[]],[1,"前川巡査","","若い衆","",[]],[1,"国弘とめ","","若い衆","鈴江の母",[]],[1,"珠美","","若い衆","ホステス",[]],[1,"山城佐和","","若い衆","",[]],[1,"けい子","","若い衆","",[]],[1,"初子","","若い衆","",[]],[2,"広能昌三","hirono","組長","",["giri"]],[2,"島田幸一","hirono","若い衆","",["giri"]],[2,"岩見益夫","hirono","若い衆","",["giri"]],[2,"弓野修","hirono","若い衆","",[]],[2,"山守義雄","yamamori","組長","",["nimai","kane","oku"]],[2,"山守利香","","若い衆","",["kane"]],[2,"村岡常夫","muraoka","組長","",["shin","nimai"]],[2,"山中正治","muraoka","若い衆","",["kyo","giri"]],[2,"高梨国松","muraoka","若い衆","",["kane"]],[2,"松永弘","muraoka","若頭","",["shin","giri"]],[2,"江田省三","muraoka","若い衆","",[]],[2,"岩下光男","muraoka","若い衆","",[]],[2,"野中雄二郎","muraoka","若い衆","",[]],[2,"助藤信之","muraoka","若い衆","",[]],[2,"友田孝","muraoka","若い衆","",[]],[2,"下条章一","muraoka","若い衆","",[]],[2,"片倉克己","muraoka","若い衆","",[]],[2,"上原靖子","","組長","組長の姪",[]],[2,"大友勝利","otomo","組長","",["kyo","ya"]],[2,"大友長次","otomo_r","組長","",["shin"]],[2,"倉光俊男","otomo_r","幹部","",[]],[2,"中原敬助","otomo","幹部","",["nimai"]],[2,"池野卓也","otomo","若い衆","",[]],[2,"寺田啓一","otomo","若い衆","",["kyo"]],[2,"須賀政男","otomo","幹部","",[]],[2,"神谷英司","otomo","幹部","",[]],[2,"三上善輝","otomo","幹部","",[]],[2,"国貞清次","otomo","若い衆","",[]],[2,"川口芳夫","otomo","若い衆","",[]],[2,"時森勘市","tokimori","組長","",["oku","nimai"]],[2,"浜田隆吉","tokimori","若い衆","",[]],[2,"景浦長次郎","","若い衆","",[]],[2,"南良坂誠","","若い衆","",["kane"]],[2,"石田栄輔","","若い衆","",[]],[2,"佐野刑事","","若い衆","",[]],[3,"広能昌三","hirono","組長","",["giri"]],[3,"水上登","hirono","若頭","",["giri"]],[3,"西条勝治","hirono","若い衆","",["oku","nimai"]],[3,"倉元猛","hirono","若い衆","",["kyo"]],[3,"岩見益夫","hirono","若い衆","",["giri"]],[3,"富枝","","若い衆","西条の女",[]],[3,"青木彦次郎","","若い衆","広能と倉元の恩師",[]],[3,"山守義雄","yamamori","組長","",["nimai","kane","oku"]],[3,"山守利香","","若い衆","",["kane"]],[3,"弘美","","若い衆","山守の女",[]],[3,"槙原政吉","makihara","組長","",["nimai","oku"]],[3,"村岡常夫","muraoka","組長","",["shin","nimai"]],[3,"武田明","muraoka","若頭","",["shin","ya"]],[3,"松永弘","muraoka","若頭","",["shin","giri"]],[3,"江田省一","muraoka","幹部","",["kyo"]],[3,"杉原文雄","muraoka","若い衆","",[]],[3,"長尾博光","muraoka","幹部","",[]],[3,"打本昇","uchimoto","組長","",["oku","nimai"]],[3,"早川英男","hayakawa","組長","",["nimai","ya"]],[3,"上田利男","ueda","組長","",[]],[3,"大久保憲一","","若い衆","",["shin"]],[3,"明石辰男","akashi","組長","",["shin"]],[3,"宮地輝男","akashi","若頭","",["shin"]],[3,"相原重雄","akashi","幹部","",[]],[3,"岩井信一","akashi","幹部","",["kyo","giri"]],[3,"和田作次","akashi","若い衆","",[]],[3,"神代巳之吉","shinwa","組長","",["shin"]],[3,"伊丹義市","shinwa","幹部","",[]],[3,"栗山清","","若い衆","",[]],[3,"森久宏","makihara","若い衆","",[]],[3,"平田国夫","","若い衆","組は要確認",[]],[3,"橋詰","","若い衆","",[]],[3,"江奈","","若い衆","",[]],[3,"桃子","","若い衆","",[]],[4,"広能昌三","hirono","組長","",["giri"]],[4,"河西清","hirono","若い衆","",["giri"]],[4,"竹本繁","hirono","若い衆","",["kyo"]],[4,"岩見益夫","hirono","若い衆","",["giri"]],[4,"水上登","hirono","若頭","",["giri"]],[4,"弓野修","hirono","若い衆","",[]],[4,"関谷徹","hirono","若い衆","",[]],[4,"打本昇","uchimoto","組長","",["oku","nimai"]],[4,"森田勉","uchimoto","幹部","",[]],[4,"福田泰樹","uchimoto","若い衆","",[]],[4,"三上達夫","uchimoto","若い衆","",["kyo"]],[4,"谷口寛","uchimoto","若い衆","",[]],[4,"本多志郎","uchimoto","若い衆","",[]],[4,"柳井秀一","uchimoto","若い衆","",[]],[4,"川田英光","kawada","組長","",["nimai","ya"]],[4,"野崎弘","kawada","若い衆","",["oku"]],[4,"山守義雄","yamamori","組長","",["nimai","kane","oku"]],[4,"山守利香","","若い衆","",["kane"]],[4,"吉井信介","yamamori","若い衆","",[]],[4,"山崎恒彦","yamamori","若い衆","",[]],[4,"槙原政吉","makihara","組長","",["nimai","oku"]],[4,"森久宏","makihara","若い衆","",[]],[4,"的場保","makihara","若い衆","",["kyo"]],[4,"吉倉周三","makihara","若い衆","",[]],[4,"上原亮一","makihara","若い衆","",[]],[4,"武田明","takeda","組長","",["shin","ya"]],[4,"織田英士","takeda","若い衆","",[]],[4,"丸山勝","takeda","若い衆","",[]],[4,"古賀貞松","takeda","若い衆","",[]],[4,"友田孝","takeda","若い衆","",[]],[4,"江田省一","eda","組長","",["kyo"]],[4,"山本邦明","eda","若い衆","",[]],[4,"江田欣三","eda","幹部","",[]],[4,"金田守","eda","若い衆","",[]],[4,"岩井信一","akashi","幹部","",["kyo","giri"]],[4,"相原重雄","akashi","幹部","",[]],[4,"和田作次","akashi","若い衆","",[]],[4,"早川英男","hayakawa","組長","",["nimai","ya"]],[4,"仲本博","hayakawa","若い衆","",["kyo"]],[4,"楠田時夫","hayakawa","若い衆","",[]],[4,"岡島友次","gisei","組長","",["shin","giri"]],[4,"藤田正一","gisei","幹部","",["giri","kyo"]],[4,"沖山昭平","gisei","若い衆","",[]],[4,"上田利男","ueda","組長","",[]],[4,"大久保憲一","","若い衆","",["shin"]],[4,"神代巳之吉","shinwa","組長","",["shin"]],[4,"石神健次郎","","若い衆","組は要確認",[]],[4,"県警本部課長","","若い衆","",[]],[4,"編集長","","若い衆","",[]],[4,"光川アイ子","","若い衆","",[]],[4,"菊枝","","若い衆","",[]],[4,"千鶴子","","若い衆","",[]],[4,"明美","","若い衆","",[]],[4,"三重子","","若い衆","",[]],[5,"広能昌三","hirono","組長","",["giri"]],[5,"氏家厚司","hirono","若頭","",["shin","giri"]],[5,"水上登","hirono","若頭","",["giri"]],[5,"清元忠","hirono","若い衆","",[]],[5,"佐伯明夫","hirono","若い衆","",["kyo"]],[5,"弓野修","hirono","若い衆","",[]],[5,"関谷徹","hirono","若い衆","",[]],[5,"岩見益夫","hirono","若い衆","",["giri"]],[5,"村田静子","","若い衆","佐伯の姉",[]],[5,"山守義雄","yamamori","組長","",["nimai","kane","oku"]],[5,"武田明","takeda","組長","",["shin","ya"]],[5,"松村保","takeda","若頭","",["shin","ya"]],[5,"織田英士","takeda","若い衆","",[]],[5,"藤村勇吉","takeda","若い衆","",[]],[5,"丸山勝","takeda","若い衆","",[]],[5,"友田孝","takeda","若い衆","",[]],[5,"時正夫","takeda","若い衆","",[]],[5,"江田省一","eda","組長","",["kyo"]],[5,"金田守","eda","若い衆","",[]],[5,"杉田佐吉","yamamori","幹部","",["kane"]],[5,"常岡元次","yamamori","幹部","",[]],[5,"大久保憲一","","若い衆","",["shin"]],[5,"槙原政吉","makihara","組長","",["nimai","oku"]],[5,"鶴達男","makihara","若頭","",[]],[5,"守屋等","makihara","若い衆","",[]],[5,"的場文夫","makihara","若い衆","",[]],[5,"大友勝利","otomo","組長","",["kyo","ya"]],[5,"間野豊明","otomo","若頭","",["nimai"]],[5,"金沢茂久","otomo","若い衆","",["kyo"]],[5,"阿木翁","otomo","若い衆","",[]],[5,"早川英男","hayakawa","組長","",["nimai","ya"]],[5,"久保田市松","hayakawa","若頭","",[]],[5,"加賀亮助","hayakawa","若頭","",["kyo"]],[5,"千野巳代次","hayakawa","若い衆","",["kyo"]],[5,"楠田時夫","hayakawa","若い衆","",[]],[5,"近藤新一","hayakawa","若い衆","",[]],[5,"市岡輝吉","ichioka","組長","",["ya","kyo"]],[5,"神戸泰男","ichioka","若い衆","",[]],[5,"宗方良三","ichioka","若い衆","",[]],[5,"野地進一","ichioka","若い衆","",["kyo"]],[5,"遠井銀之助","ichioka","若い衆","",["kyo"]],[5,"末長博","ichioka","若い衆","",[]],[5,"国松吉郎","ichioka","若い衆","",[]],[5,"寿美子","","若い衆","市岡の女",[]],[5,"河野幸二郎","kawano","組長","",[]],[5,"かおる","","若い衆","杉田の娘",[]],[5,"光子","","若い衆","山守の女",[]],[5,"江里","","若い衆","ホステス",[]]];
+const PLAYER_COLOR='#d4ac0d';
+// シマ:x,y は町の地図での位置(%)。inc=月の上がり(円・推定)、guard=もとの守り、heat=警察の目(1〜5)。img がないシマは町の地図を拡大して見せる
+const SHIMA_DEF=[
+ {id:'k_yamiichi',town:'kure',name:'駅前闇市',x:58,y:62,img:'s_kure_yamiichi.jpg',inc:6000,guard:30,heat:3,owner:null,note:'最初に取り合う中心地。'},
+ {id:'k_sakaigawa',town:'kure',name:'堺川の飲み屋街',x:47,y:40,img:'s_kure_sakaigawa.jpg',inc:5000,guard:35,heat:2,owner:'doi',note:'夜の稼ぎ場。'},
+ {id:'k_nakadori',town:'kure',name:'中通り',x:62,y:42,img:'s_kure_nakadori.jpg',inc:5500,guard:40,heat:2,owner:'doi',note:'商店街の用心棒代。裏通りの箱庭はこの中にある。'},
+ {id:'k_kosho',town:'kure',name:'旧工廠・ドック',x:38,y:72,img:'s_kure_kosho.jpg',inc:4500,guard:35,heat:3,owner:'doi',note:'くず鉄と物資の横流し。鉄屑屋に流れる。'},
+ {id:'k_shinchugun',town:'kure',name:'進駐軍の敷地',x:20,y:60,img:'s_kure_shinchugun.jpg',inc:0,guard:999,heat:5,owner:'gq',note:'手出しできない。ここから流れる物資が闇市をうるおす。'},
+ {id:'k_kojo',town:'kure',name:'東の工場・長屋',x:80,y:45,img:'s_kure_kojo.jpg',inc:3000,guard:25,heat:1,owner:'hirono',note:'労働者相手の小さなシノギ。'},
+ {id:'k_yamate',town:'kure',name:'山手の住宅',x:25,y:22,img:'s_kure_yamate.jpg',inc:2000,guard:25,heat:1,owner:'hirono',note:'組事務所を置ける静かな斜面。'},
+ {id:'k_yoshiura',town:'kure',name:'吉浦(西の港町)',x:6,y:40,img:null,inc:2500,guard:25,heat:1,owner:'ueda',note:'町の西の小さな港町。'},
+ {id:'k_aga',town:'kure',name:'阿賀の港町',x:95,y:66,img:null,inc:3000,guard:25,heat:1,owner:'yamamori',note:'東の港町。漁師と工員の町。'},
+ {id:'k_ganpeki',town:'kure',name:'呉港の岸壁',x:72,y:86,img:null,inc:4000,guard:30,heat:2,owner:'yamamori',note:'荷役の仕切り。'},
+ {id:'h_ekimae',town:'hiro',name:'広島駅前闇市',x:85,y:50,img:'s_hiro_ekimae.jpg',inc:8000,guard:50,heat:3,owner:'muraoka',note:'大きな駅の闇市。'},
+ {id:'h_nagarekawa',town:'hiro',name:'流川・薬研堀',x:65,y:42,img:'s_hiro_nagarekawa.jpg',inc:10000,guard:55,heat:3,owner:'otomo_r',note:'いちばん稼げる歓楽街。'},
+ {id:'h_minami',town:'hiro',name:'歓楽街の南',x:70,y:72,img:'s_hiro_minami.jpg',inc:4000,guard:35,heat:2,owner:'otomo_r',note:'長屋の飲み屋の用心棒代。'},
+ {id:'h_yakeato',town:'hiro',name:'焼け跡',x:42,y:50,img:'s_hiro_yakeato.jpg',inc:1000,guard:15,heat:1,owner:null,note:'最初は安い。復興とともに上がりが増える。',grow:true},
+ {id:'h_yokogawa',town:'hiro',name:'横川・己斐',x:15,y:40,img:'s_hiro_yokogawa.jpg',inc:3500,guard:25,heat:2,owner:null,note:'農家から米や野菜を仕入れて流す。'},
+ {id:'h_ujina',town:'hiro',name:'宇品港',x:35,y:80,img:'s_hiro_ujina.jpg',inc:5000,guard:40,heat:3,owner:'muraoka',note:'密輸と荷役の仕切り。'},
+ {id:'h_keirin',town:'hiro',name:'広島競輪場',x:30,y:20,img:null,inc:7000,guard:45,heat:3,owner:'muraoka',note:'競輪場の警備と賭けの仕切り。'},
+ {id:'h_hondori',town:'hiro',name:'本通り',x:52,y:33,img:null,inc:6000,guard:40,heat:2,owner:'muraoka',note:'大きな商店街。'},
+ {id:'h_danbara',town:'hiro',name:'段原',x:92,y:26,img:null,inc:2500,guard:25,heat:1,owner:null,note:'駅の東の下町。'},
+ {id:'h_eba',town:'hiro',name:'江波',x:8,y:78,img:null,inc:2000,guard:20,heat:1,owner:null,note:'海べりの漁師町。'},
+];
+// 箱庭の建物:r=[左,上,右,下](%)
+const BLD=[
+ {id:'ryotei',name:'料亭',r:[7,3,43,36],img:'b_ryotei.jpg',gang:'doi'},
+ {id:'koryoriya',name:'小料理屋',r:[48,5,58,32],img:'b_koryoriya.jpg',kind:'mise',mk:600},
+ {id:'club',name:'クラブ',r:[62,5,75,31],img:'b_club.jpg',kind:'mise',mk:1500},
+ {id:'jimusho',name:'事務所',r:[27,31,41,59],img:'b_jimusho1.jpg',gang:'*'},
+ {id:'izakaya',name:'居酒屋',r:[42,33,65,61],img:'b_izakaya.jpg',kind:'mise',mk:800},
+ {id:'kissaten',name:'喫茶店',r:[65,25,82,58],img:'b_kissaten.jpg',kind:'mise',mk:700},
+ {id:'bakuchi',name:'旅館(奥で賭場)',r:[0,57,26,90],img:'b_bakuchiba.jpg',kind:'bakuchi'},
+ {id:'tokoya',name:'床屋',r:[44,65,62,90],img:'b_tokoya.jpg',kind:'tokoya',mk:300},
+ {id:'tekkuzu',name:'鉄屑屋',r:[63,66,98,98],img:'b_tekkuzu.jpg',kind:'tekkuzu',mk:500},
+];
+const TRAIT={giri:'義理堅い',kyo:'荒っぽい',nimai:'二枚舌',oku:'臆病',shin:'慎重',ya:'野心家',kane:'金に汚い'};
+const RANKS=['組長','頭','若頭','幹部','若い衆','仲間'];
+const SEI=['松本','田中','山中','岡田','西村','河野','三宅','藤井','坂本','島田','浜口','岩城','久保','小早川','柴田','野村','宮地','杉原','中原','吉岡'];
+const MEI=['勝','清','茂','実','昇','正一','武','弘','健二','秀夫','義男','三郎','五郎','光雄','忠','進','修','明','利夫','鉄男'];
+const TRIBUTE=1500, NANORU_SHIMA=3;
+// v08:お金の使い道(すべて推定の仮の値)
+// 事務所:畳 → 応接セット → 山手の屋敷(屋敷の絵はまだないので料亭の絵で代用)
+const OFFICE=[
+ {name:'畳の事務所',cost:0,guard:0,cap:15,upkeep:0,img:'b_jimusho1.jpg'},
+ {name:'応接セットの事務所',cost:30000,guard:10,cap:25,upkeep:500,img:'b_jimusho2.jpg'},
+ {name:'山手の屋敷',cost:100000,guard:20,cap:40,upkeep:1500,img:'b_ryotei.jpg'},
+];
+const CAR=[
+ {name:'なし',cost:0,atk:0,upkeep:0},
+ {name:'オート三輪',cost:8000,atk:0.05,upkeep:300},
+ {name:'黒い車',cost:25000,atk:0.10,upkeep:800},
+];
+const TSUKE=[0,1000,3000];          // 警察へのつけ届け(月)
+const TSUKE_CUT=[0,0.3,0.6];         // 手入れが減る割合(昭和39年からは半分)
+const SASHI=300, MIMAI=500, IWAI=3000;
+const GIRI_PER_SHIMA=1000, GIRI_BIG=2000; // つきあい(冠婚葬祭・義理かけ)の費用:シマ1つにつき月1,000円、7つ目からは1つにつき さらに2,000円
+function giriCost(n){return n*GIRI_PER_SHIMA+Math.max(0,n-6)*GIRI_BIG}
+const JOBS={mochiba:'持ち場',shinogi:'シノギ',shugyo:'修業',yasumi:'休み'};
+function jobOf(m){return m.job||'mochiba'}
+// 上納金:もとの1,500円に、2つ目からのシマ1つにつき500円を上乗せ(v08・推定)
+function tribute(){if(dActive())return Math.round(Math.max(0,S.lastInc||0)*0.5);const t=TRIBUTE+Math.max(0,ownedBy(P()).length-1)*500;return nanOn()&&S.parentRel<40?Math.round(t*1.5):t}
+
+let S=null, AUTO=false;
+let rnd=Math.random;
+function ri(a,b){return a+Math.floor(rnd()*(b-a+1))}
+function pick(a){return a[Math.floor(rnd()*a.length)]}
+function yen(n){return Math.round(n).toLocaleString('ja-JP')+'円'}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function nospace(s){return String(s).replace(/[ 　]/g,'')}
+
+// ===== 組の名前・色 =====
+function P(){return S.player}
+function gname(g){if(g==='gq')return '進駐軍';if(!g)return '空き';if(g==='町')return '町の人';return (S.gname&&S.gname[g])||(GANG_DEF[g]&&GANG_DEF[g].name)||g}
+function gcolor(g){if(g==='gq')return '#556b2f';if(!g)return '#777';if(g==='player')return PLAYER_COLOR;return GANG_DEF[g]?GANG_DEF[g].color:'#999'}
+function aiGangs(){return Object.keys(S.gangs)}
+function towns(){return S.towns||['kure','hiro']}
+function townOn(t){return towns().includes(t)}
+function mapGangs(){return aiGangs().filter(g=>GANG_DEF[g]&&townOn(GANG_DEF[g].town))}
+
+// ===== 人物 =====
+function makePerson(name,traits,rank){
+  const h=hash(name);
+  const lo={組長:55,若頭:55,幹部:45}[rank]||30, hi={組長:75,若頭:75,幹部:70}[rank]||65;
+  let ude=lo+h%(hi-lo+1), chu=60;
+  traits=traits||[];
+  if(traits.includes('kyo'))ude+=10; if(traits.includes('oku'))ude-=10;
+  if(traits.includes('giri'))chu+=25; if(traits.includes('nimai'))chu-=25; if(traits.includes('ya'))chu-=15; if(traits.includes('kane'))chu-=10;
+  return {name,named:true,traits,rank,ude:Math.max(15,Math.min(95,ude)),chu:Math.max(5,Math.min(100,chu)),st:'元気',heal:0,post:null,gang:null,film:0,npc:false,role:''};
+}
+function newMember(rank,lo,hi){
+  return {id:'m'+(S.seq++),name:pick(SEI)+' '+pick(MEI),rank:rank||'若い衆',ude:ri(lo||25,hi||60),chu:ri(40,80),st:'元気',heal:0,post:null,
+    dokyo:ri(30,70),saikaku:ri(25,65),age:rank==='組長'||rank==='頭'?ri(35,48):ri(18,30),teg:0};
+}
+// v15:度胸・才覚・年齢(古い保存や役名つきの人は、性格と序列から決める)。番号のない人に番号をつける
+function ensureStats(m){
+  if(m.dokyo==null){const h=hash(m.name||'x');const t=m.traits||[];
+    m.dokyo=Math.max(5,Math.min(95,35+h%30+(t.includes('kyo')?20:0)-(t.includes('oku')?25:0)+(t.includes('giri')?5:0)));
+    m.saikaku=Math.max(5,Math.min(95,30+(h>>5)%30+(t.includes('kane')?20:0)+(t.includes('nimai')?10:0)+(t.includes('ya')?10:0)+(t.includes('shin')?10:0)));
+    m.age=({組長:44,会長:50,若頭:34,若衆頭:34,幹部:30,舎弟頭:38}[m.rank]||22)+((h>>9)%7)-3;m.teg=m.teg||0}
+  if(!m.id)m.id='p'+hash(m.name||'x').toString(36);
+  return m;
+}
+const STAR=v=>'★'.repeat(Math.max(1,Math.min(3,Math.round(v/33))))+'☆'.repeat(3-Math.max(1,Math.min(3,Math.round(v/33))));
+function growth(m){const a=m.age||25;return a<=25?1.5:a<=35?1:a<=44?0.5:-0.5}
+// 自分の組の顔ぶれ:作った組員+役名つきで自分の組にいる人
+function roster(){return S.members.concat(Object.values(S.people).filter(p=>p.gang===P()&&!p.npc&&!p.self)).map(ensureStats)}
+function alive(){return roster().filter(m=>m.st!=='死亡'&&m.st!=='破門'&&m.st!=='堅気')}
+function free(){return alive().filter(m=>m.st==='元気')}
+function posted(id){return alive().filter(m=>m.post===id&&m.st==='元気'&&jobOf(m)==='mochiba')}
+function guards(){return free().filter(m=>jobOf(m)==='mochiba')}
+function findMember(id){return roster().find(m=>m.id===id)}
+function peopleOf(g){return Object.values(S.people).filter(p=>p.gang===g&&!p.npc&&!p.self&&p.st!=='死亡'&&p.st!=='堅気')}
+function rankOrder(r){const i=RANKS.indexOf(r);return i<0?9:i}
+
+// ===== 新しいゲーム =====
+function newGame(opt){
+  opt=opt||{type:'A',gang:'hirono'};
+  S={ver:VERSION,y:1946,m:1,jun:0,teban:TEBAN_BASE,money:15000,seq:1,log:[],bakuchiMonth:-1,turn:0,
+     shima:{},gangs:{},members:[],people:{},gameover:false,film:0,
+     start:opt.type,player:null,gname:{},parent:null,parentRel:0,gurentai:false,town:'kure',home:null,
+     office:0,car:0,tsuke:0,iwaiTurn:-1,iwaiMonth:-1,towns:['kure','hiro']};
+  const playerG=opt.type==='A'?(GANG_DEF[opt.gang]&&GANG_DEF[opt.gang].town!=='kobe'?opt.gang:'hirono'):'player';
+  SHIMA_DEF.forEach(d=>{let o=d.owner;if(o==='hirono'&&playerG!=='hirono')o='yamamori';if(!S.towns.includes(d.town))o=null;S.shima[d.id]={owner:o,mk:1,inc:d.inc}});
+  S.player=playerG;
+  // 昭和21年にある組を置く(自分の組はのぞく)
+  Object.keys(GANG_DEF).forEach(g=>{if(GANG_DEF[g].year<=1946&&g!==playerG&&townOn(GANG_DEF[g].town))S.gangs[g]={pow:GANG_DEF[g].pow,base:GANG_DEF[g].pow,money:GANG_DEF[g].pow*120}});
+  let bossName,n,lo,hi;
+  if(opt.type==='A'){
+    const g=playerG;S.town=GANG_DEF[g].town;
+    S.home=SHIMA_DEF.find(d=>S.shima[d.id].owner===g)?SHIMA_DEF.find(d=>S.shima[d.id].owner===g).id:null;
+    S.money=g==='hirono'?15000:GANG_DEF[g].pow*120;
+    bossName={hirono:'広能昌三',yamamori:'山守義雄',doi:'土居清',ueda:'上田透',muraoka:'村岡常夫',otomo_r:'大友長次',shinkai:'新開宇市'}[g]||'(組長)';
+    n=g==='hirono'?7:Math.max(3,Math.round(GANG_DEF[g].pow/40)); lo=g==='hirono'?25:35; hi=g==='hirono'?60:70;
+    // v09:親の組がある組(新開組・広能組)は、A でも親(山守組)の下から始める
+    const par=GANG_DEF[g].parent;if(par&&S.gangs[par]){S.parent=par;S.parentRel=100}
+    // シマがない組は、親の組のいちばん小さいシマを任される
+    if(!S.home&&par&&S.gangs[par]){const t=SHIMA_DEF.filter(d=>S.shima[d.id].owner===par).sort((x,y)=>x.inc-y.inc)[0];if(t){S.shima[t.id].owner=g;S.home=t.id}}
+  }else if(opt.type==='B'){
+    const par=opt.parent in S.gangs?opt.parent:'doi';
+    S.parent=par;S.parentRel=100;S.town=GANG_DEF[par].town;
+    const mine=SHIMA_DEF.filter(d=>S.shima[d.id].owner===par).sort((a,b)=>a.inc-b.inc)[0];
+    if(mine){S.shima[mine.id].owner='player';S.home=mine.id}
+    S.gangs[par].pow=Math.round(S.gangs[par].pow*0.9);
+    S.money=5000;bossName='(新しい親分)';n=4;lo=35;hi=60;
+    if(opt.nan){S.nanOn=true;S.nan={order:null,done:0,fails:0,gap:0,popup:false};S.bro={};S.bFollow=2;S.money=4000;n=3}
+  }else if(opt.type==='D'){
+    startD(opt);bossName=S.d.who;n=4+((D_WHO[S.d.who]||{}).extra||0);lo=35;hi=60;
+  }else{
+    S.gurentai=true;S.town=opt.town==='kure'?'kure':'hiro';
+    S.money=1000;bossName='大友 勝利';n=3;lo=55;hi=75;
+  }
+  if(opt.name)S.gname[S.player]=opt.name;
+  else if(S.player==='player'&&!S.gname.player)S.gname.player=opt.type==='C'?'愚連隊':'新しい組';
+  const bn=opt.boss||bossName;
+  const boss=newMember(S.gurentai?'頭':'組長',60,75);boss.name=bn;boss.ude=Math.max(boss.ude,65);boss.chu=100;boss.boss=true;
+  S.members.push(boss);
+  for(let i=1;i<n;i++){
+    const m=newMember(i===1?(S.gurentai?'仲間':'若頭'):(S.gurentai?'仲間':'若い衆'),lo,hi);
+    if(S.home&&i<=2)m.post=S.home;
+    S.members.push(m);
+  }
+  const msg={A:gname(P())+'の組長として、昭和21年の'+(S.town==='kure'?'呉':'広島')+'に立つ。',
+    B:gname(S.parent)+'の許しを得て、'+gname(P())+'の看板を上げた。毎月 '+yen(TRIBUTE)+' の上納金を納める。',
+    D:'山守組の'+(S.d?S.d.who:'')+'として、'+gname(P())+'を率いる。稼ぎの半分は山守に納める。',
+    C:(S.town==='kure'?'呉':'広島')+'の焼け跡で、'+gname(P())+'を名乗る若者たちが集まった。シマを'+NANORU_SHIMA+'つ取れば「組」を名乗れる。'}[opt.type];
+  addLog(msg);
+  if(opt.nan)addLog('山守組の親分衆(山守・槙原・坂井)からは、ときどき無理難題が来る。山守組の中では争わない。');
+  arrive(1,true);
+  if(opt.type==='D')dAfterArrive();
+  if(opt.type==='B'&&!opt.nan){S.bFollow=0;bFollow(true)}
+  S.teban=tebanMax();
+  // A で役名の組長を選んだときは、作った組長と同じ人を本人とする
+  if(opt.type==='A'){const p=S.people[nospace(bn)];if(p){p.self=true;p.gang=P()}}
+}
+// B は親の組から、忠義の高い役名つきの者が合わせて2人までついてくる(まだ親の組に役名つきの者がいなければ、その時代が来たときに)
+function bFollow(first){
+  if(S.start!=='B'||!S.parent||(S.bFollow||0)>=2)return;
+  const go=Object.values(S.people).filter(p=>p.gang===S.parent&&!p.npc&&(p.rank==='若い衆'||p.rank==='幹部')&&p.chu>=60)
+    .sort((a,b)=>b.chu-a.chu||b.ude-a.ude).slice(0,2-(S.bFollow||0));
+  go.forEach(p=>{p.gang=P();p.post=S.home});
+  S.bFollow=(S.bFollow||0)+go.length;
+  if(go.length)addLog(go.map(p=>p.name).join('と')+'が、'+gname(S.parent)+'から'+gname(P())+(first?'についてきた。':'に移ってきた。'));
+}
+function nengo(){return '昭和'+(S.y-1925)+'年'+S.m+'月'+JUN[S.jun||0]}
+function mkey(){return S.y*12+S.m}
+// v15b:細かい出来事は300件まで。大事な出来事は年表(S.nenpyo)にすべて残す
+const NENPYO_RE=/【|危ない気配|命を落とした|死んだ|殺され|射たれ|刺され|襲われ|寝返っ|引き抜|盃事|命令|を取った|を取られた|奪った|押さえた|つぶれた|破門|若頭|跡目|独立|謀反|看板を上げた|時代が始まる|名乗った|建て替え|身代わり|つとめを終え|持って消えた|挑戦|足を洗った|競輪場ができる|縁を切|手を切った|が加わった|移ってきた|盃を受けた|割って出て|時代が終わった|シマをすべて失った|ちりぢり|親分を失った|挙げられ|服役した/;
+function isNenpyo(t){return NENPYO_RE.test(t)&&!/^上がり |^ネタ:|と話した|床屋のうわさ|山守の信用/.test(t)}
+function addLog(t){const e=nengo()+' '+t;S.log.unshift(e);S.log=S.log.slice(0,300);
+  if(isNenpyo(t)){if(!S.nenpyo)S.nenpyo=[];S.nenpyo.push(e);if(S.nenpyo.length>3000)S.nenpyo=S.nenpyo.slice(-3000)}
+  showLog(t)}
+function showNenpyo(){
+  const L=S.nenpyo||[];let h='<h3>年表('+esc(gname(P()))+'の歴史)</h3>';
+  if(!L.length)h+='<div>まだ大きな出来事はない。</div>';
+  let year='';L.forEach(e=>{const y=(e.match(/^昭和\d+年/)||[''])[0];if(y!==year){year=y;h+='<div style="font-weight:bold;color:#e8c27a;margin-top:6px">'+esc(y)+'</div>'}h+='<div>'+esc(e.replace(/^昭和\d+年/,''))+'</div>'});
+  openPanel(h);
+}
+let logTimer=null;
+function showLog(t){const L=document.getElementById('log');if(!L)return;const d=document.createElement('div');d.textContent=t;L.prepend(d);while(L.children.length>3)L.lastChild.remove();clearTimeout(logTimer);logTimer=setTimeout(()=>{L.innerHTML=''},6000)}
+function save(){if(AUTO)return; // v16:自動プレイ中は書かない(テストでブラウザが落ちるため)。終わりに1回だけ書く
+try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+
+// ===== 作品の時代が来たら人物が現れる =====
+function spawnGang(g,quiet){
+  if(S.gangs[g]||g===P())return false;
+  const D=GANG_DEF[g];if(!D)return false;
+  if(D.town!=='kobe'&&!townOn(D.town))return false;
+  S.gangs[g]={pow:D.pow,base:D.pow,money:D.pow*100};
+  if(D.town!=='kobe'){
+    let t=null;const par=D.parent;
+    if(par&&par!==P()&&S.gangs[par]){const ps=ownedBy(par).filter(d=>d.town===D.town).sort((a,b)=>a.inc-b.inc);if(ps.length>=2)t=ps[0]}
+    if(!t){t=SHIMA_DEF.filter(d=>d.town===D.town&&!S.shima[d.id].owner).sort((a,b)=>a.inc-b.inc)[0]||null}
+    if(t){S.shima[t.id].owner=g;S.shima[t.id].mk=1;alive().forEach(m=>{if(m.post===t.id)m.post=null})}
+    if(!quiet)addLog(D.name+'が看板を上げた'+(t?'('+t.name+')':'')+'。');
+  }else if(!quiet)addLog('神戸の'+D.name+'が、広島の争いに顔を出しはじめた。');
+  return true;
+}
+function arrive(film,quiet){
+  if(film<=S.film)return;
+  S.film=film;
+  const rows=FILM_ROWS.filter(r=>r[0]===film);
+  if(!quiet)addLog('―― 昭和'+(FILM_YEARS[film]-1925)+'年。『'+FILM_NAMES[film]+'』の時代が始まる。');
+  // その時代の組長が自分の組にいる場合、組を割るかどうか
+  const bossOf={};rows.forEach(r=>{if(r[2]&&r[3]==='組長')bossOf[r[2]]=r[1]});
+  const blocked={};
+  Object.keys(GANG_DEF).filter(g=>GANG_DEF[g].year===FILM_YEARS[film]).forEach(g=>{
+    if(g===P())return;
+    const bn=bossOf[g], bp=bn&&S.people[bn];
+    if(bp&&bp.gang===P()&&!bp.self){
+      if(bp.chu>=55||bp.st!=='元気'){blocked[g]=true;if(!quiet)addLog(bn+'は独立の話をことわり、'+gname(P())+'に残った。');return}
+      bp.gang=g;bp.post=null;spawnGang(g,true);
+      const mine=ownedBy(P()).sort((a,b)=>a.inc-b.inc);
+      if(mine.length>1&&GANG_DEF[g].town!=='kobe'){const t=mine[0];S.shima[t.id].owner=g;alive().forEach(m=>{if(m.post===t.id)m.post=null})}
+      if(!quiet)addLog(bn+'が'+gname(P())+'を割って出て、'+GANG_DEF[g].name+'を立てた。');
+      return;
+    }
+    spawnGang(g,quiet);
+  });
+  rows.forEach(([f,name,g,rank,role,traits])=>{
+    let p=S.people[name];
+    if(p&&(p.st==='死亡'||p.st==='堅気'||p.self))return;
+    if(!p){p=makePerson(name,traits,rank);p.film=film;S.people[name]=p;
+      if(!g){p.npc=true;p.gang='町';p.role=role;return}
+    }
+    if(p.npc)return;
+    let to=g;
+    if(blocked[to])to=GANG_DEF[to].parent||P();
+    if(to&&!S.gangs[to]&&to!==P())spawnGang(to,quiet);
+    if(p.gang===P()){if(rank!=='若い衆'&&rankOrder(rank)<rankOrder(p.rank))p.rank=rank;return}
+    const was=p.gang;
+    p.gang=to;p.rank=rank;
+    if(to===P()&&!quiet)addLog(name+(was?'が'+gname(was)+'から移ってきた。':'が盃を受けて'+gname(P())+'に加わった。'));
+  });
+}
+
+function load(){try{let t=localStorage.getItem(SAVE_KEY);if(!t){for(const k of OLD_KEYS){t=localStorage.getItem(k);if(t)break}}
+  if(!t)return false;const o=JSON.parse(t);if(!o||!o.shima)return false;S=o;
+  if(!S.player){S.player='hirono';S.start='A';S.gname={};S.parent=null;S.parentRel=0;S.gurentai=false;S.town='kure';S.home='k_yamate'}
+  if(!S.gname)S.gname={};
+  // v04 までの「大友組(otomo)」は広島のテキ屋の組。v05 では大友連合会にあたる
+  if(!S.people){
+    if(S.gangs.otomo&&!S.gangs.otomo_r){S.gangs.otomo_r=S.gangs.otomo;delete S.gangs.otomo;SHIMA_DEF.forEach(d=>{if(S.shima[d.id]&&S.shima[d.id].owner==='otomo')S.shima[d.id].owner='otomo_r'})}
+    if(S.player==='otomo')S.player='otomo_r';
+    S.people={};S.film=0;
+    SHIMA_DEF.forEach(d=>{if(!S.shima[d.id]){let o=d.owner;if(o&&!S.gangs[o]&&o!==P())o=null;S.shima[d.id]={owner:o,mk:1,inc:d.inc}}});
+    S.members.forEach(m=>{if(m.rank==='組長')m.boss=true});
+    Object.keys(GANG_DEF).forEach(g=>{if(GANG_DEF[g].year<=S.y&&!S.gangs[g]&&g!==P())spawnGang(g,true)});
+  }
+  SHIMA_DEF.forEach(d=>{if(!S.shima[d.id]){let o=d.owner;if(o&&!S.gangs[o]&&o!==P())o=null;S.shima[d.id]={owner:o,mk:1,inc:d.inc}}});
+  Object.keys(S.gangs).forEach(g=>{if(!S.gangs[g].base)S.gangs[g].base=S.gangs[g].pow||150});
+  if(S.gangs[P()])delete S.gangs[P()];
+  if(!S.towns)S.towns=['kure','hiro']; // v08 までの保存は広島もそのまま
+  if(!S.towns.includes('hiro')){ // v09〜v10 の保存(呉だけ)は、広島の組を昭和21年のシマで置く
+    S.towns.push('hiro');
+    Object.keys(GANG_DEF).forEach(g=>{const D=GANG_DEF[g];if(D.town==='hiro'&&D.year<=1946&&!S.gangs[g]&&g!==P())S.gangs[g]={pow:D.pow,base:D.pow,money:D.pow*120}});
+    SHIMA_DEF.filter(d=>d.town==='hiro').forEach(d=>{if(!S.shima[d.id].owner&&d.owner&&S.gangs[d.owner])S.shima[d.id].owner=d.owner});
+    for(let f=1;f<=MAX_FILM;f++)if(FILM_YEARS[f]<=S.y&&f>S.film)arrive(f,true);
+  }
+  for(let f=1;f<=MAX_FILM;f++)if(FILM_YEARS[f]<=S.y&&f>S.film)arrive(f,true);
+  const boss=S.members.find(m=>m.boss);if(boss){const p=S.people[nospace(boss.name)];if(p){p.self=true;p.gang=P()}}
+  // v07 までの保存:v07 で6シマ以上だった組は応接セットの事務所に建て替え済みとみなす
+  if(S.office==null){S.office=(!S.gurentai&&(S.player==='player'||S.player==='hirono')&&ownedBy(P()).length>=6)?1:0;S.car=0;S.tsuke=0;S.iwaiTurn=-1}
+  if(S.people&&S.people['新開宗市']&&!S.people['新開宇市']){const q=S.people['新開宗市'];q.name='新開宇市';S.people['新開宇市']=q;delete S.people['新開宗市'];S.members.forEach(m=>{if(m.name==='新開宗市')m.name='新開宇市'})}
+  if(!S.nenpyo)S.nenpyo=(S.log||[]).slice().reverse().filter(e=>isNenpyo(e.replace(/^\S+ /,'')));
+  if(!S.kan)S.kan={};
+  if(S.jun==null){S.jun=0;S.teban=tebanMax()}
+  if(S.iwaiMonth==null)S.iwaiMonth=-1;
+  S.ver=VERSION;
+  if(!S.evDone){evInit();EVENTS.forEach(e=>{if(e.y&&(S.y*100+S.m)>(e.y*100+e.m))S.evDone[e.id]=1})}evInit(); // v17
+  return true}catch(e){console.error(e);return false}}
+
+function def(id){return SHIMA_DEF.find(d=>d.id===id)}
+function ownedBy(g){return SHIMA_DEF.filter(d=>S.shima[d.id].owner===g)}
+function parentOK(){return S.parent&&S.parentRel>0&&S.gangs[S.parent]}
+function gangPow(g){return S.gangs[g].pow+peopleOf(g).filter(p=>p.st==='元気').length*6}
+function defense(id){
+  const d=def(id),s=S.shima[id];
+  if(s.owner==='gq')return 999;
+  let v=d.guard;
+  if(s.owner===P()){
+    v+=posted(id).reduce((a,m)=>a+m.ude,0)*0.8;
+    if(id===S.home){v+=guards().filter(m=>!m.post||!S.shima[m.post]||S.shima[m.post].owner!==P()).reduce((a,m)=>a+m.ude,0)*0.6;if(!S.gurentai)v+=OFFICE[S.office||0].guard}
+    if(parentOK())v+=S.gangs[S.parent].pow*0.25;
+    if(nanOn())v+=broDef();
+    if(s.guard===S.turn)v*=1.4; // v09:この旬は守りを固めている
+  }
+  if(s.owner!==P()&&S.weak&&S.weak[id]>=S.turn)v*=0.7; // v12:ネタで手薄と分かったシマ
+  else if(s.owner&&S.gangs[s.owner])v+=gangPow(s.owner)/Math.max(1,ownedBy(s.owner).length)*1.3;
+  return Math.round(v);
+}
+// 広島競輪場は昭和27年12月にできた(それまでは予定地で上がりなし)
+function keirinOpen(){return S.y>1952||(S.y===1952&&S.m>=12)}
+function income(id){const s=S.shima[id];if(id==='h_keirin'&&!keirinOpen())return 0;
+  const base=s.inc*(1+(s.mk-1)*0.25);
+  if(!SHOPS[id]||!townOn(def(id).town))return Math.round(base);
+  // v16:店のあるシマは、もとの上がりの45%+店ごとのみかじめ(4割を店で分ける。ふつうで前の85%)
+  const per=s.inc*0.4/SHOPS[id].length;
+  let v=base*0.45;SHOPS[id].forEach(sh=>v+=shopIncome(id+":"+sh.id,per));
+  return Math.round(v)}
+function shopIncome(gid,per){if(S.shopClosed&&S.shopClosed[gid]>=S.turn)return 0;const lv=(S.shopMk&&S.shopMk[gid])||1;let v=per*(lv===0?0:1+(lv-1)*0.3);if(S.ownShop&&S.ownShop[gid])v=per*2.5;return v}
+function heat(){return ownedBy(P()).reduce((a,d)=>a+d.heat*(S.shima[d.id].mk),0)+(S.y>=1964?8:0)+Math.round(S.heatAdd||0)} // v16:しのぎで上がる警察の目(heatAdd、毎月2割へる)
+function officeImg(){
+  if(S.gurentai)return 'b_izakaya.jpg';
+  if(!S.office&&S.player!=='player'&&S.player!=='hirono')return GANG_DEF[S.player].office;
+  return OFFICE[S.office||0].img;
+}
+// 役名つきの人がけが・死亡・逮捕になる
+function hurtNamed(g,p){
+  const ps=peopleOf(g).filter(x=>x.st==='元気');if(!ps.length||rnd()>p)return;
+  const x=pick(ps),r=rnd();
+  if(r<0.15&&x.rank!=='組長'){x.st='死亡';addLog(gname(g)+'の'+x.name+'が命を落とした。')}
+  else if(r<0.35){x.st='服役';x.heal=ri(6,24);addLog(gname(g)+'の'+x.name+'が警察に挙げられた。')}
+  else{x.st='けが';x.heal=ri(1,3)}
+}
+
+// ===== 月を進める =====
+// ===== 旬を進める(v09) =====
+function tebanMax(){
+  if(S.gurentai)return TEBAN_BASE;
+  if(dActive())return dTebanBase();
+  let n=TEBAN_BASE;
+  const a=alive().filter(m=>!m.boss&&m.st==='元気');
+  if(a.some(m=>m.rank==='若頭'))n++;
+  if(a.filter(m=>m.rank==='幹部').length>=3)n++;
+  return Math.min(TEBAN_MAX,n);
+}
+function addKan(g,n,why){if(!S.kan)S.kan={};S.kan[g]=(S.kan[g]||0)+n;
+  if(g===P()&&why){if(!S.kanHist)S.kanHist=[];S.kanHist.unshift(nengo()+' '+why+' '+(n>0?'+':'')+n);S.kanHist=S.kanHist.slice(0,30)}}
+function kanOf(g){return (S.kan&&S.kan[g])||0}
+// 番付:今ある組+つぶれた組(+途中で倒れた自分の組)
+function banzuke(){
+  const rows=mapGangs().map(g=>({g,name:gname(g),kan:kanOf(g),fell:false}));
+  rows.push({g:P(),name:gname(P()),kan:kanOf(P())+(S.ended?0:0),fell:S.gameover&&!S.ended,me:true});
+  (S.fallen||[]).forEach(f=>rows.push({g:f.g,name:f.name,kan:f.kan,fell:true}));
+  if(window.MP)MP.rows(rows); // v20:二人で遊ぶとき、相手の組も同じ番付に載る
+  rows.sort((a,b)=>b.kan-a.kan);
+  return rows;
+}
+const BANZUKE_NAMES=['横綱','大関','関脇','小結','前頭'];
+function rankTitle(i){return i===0?'大親分':i<=2?'顔役':'下っぱ'}
+function finishKan(){
+  if(S.kanDone)return;S.kanDone=true;
+  const bonus=Math.max(0,Math.min(KAN.moneyMax,Math.floor(S.money/KAN.moneyPer)));
+  if(bonus)addKan(P(),bonus,'最後の資金');
+  mapGangs().forEach(g=>addKan(g,Math.max(0,Math.min(KAN.moneyMax,Math.floor((S.gangs[g].money||0)/KAN.moneyPer)))));
+  const rows=banzuke();const i=rows.findIndex(r=>r.me);
+  S.result={rank:i+1,of:rows.length,title:rankTitle(i),kan:kanOf(P()),fell:S.gameover&&!S.ended};
+  if(window.MP)MP.fin();
+  if(!AUTO){try{const R=JSON.parse(localStorage.getItem(RECORD_KEY)||'[]');
+    R.push({at:new Date().toISOString().slice(0,10),chal:chal()?chal().name+' '+(S.chalResult||''):'',name:gname(P()),boss:(S.members.find(m=>m.boss)||{}).name||'',start:S.start,end:nengo(),kan:kanOf(P()),rank:i+1,of:rows.length,title:S.result.title,fell:S.result.fell});
+    R.sort((a,b)=>b.kan-a.kan);localStorage.setItem(RECORD_KEY,JSON.stringify(R.slice(0,10)))}catch(e){}}
+}
+function useTeban(){if(!S||S.teban<=0)return false;S.teban--;return true}
+// コンピューターの組の殴りこみ(v09:旬ごと。1か月で前とだいたい同じ回数になるよう、確率を3つに分ける)
+function aiAttacks(prob){
+  const me=P();
+  mapGangs().forEach(g=>{
+    const G=S.gangs[g];if(!G||G.pow<40)return;
+    if(rnd()<prob*(S.grudge&&S.grudge[g]>=S.turn?2:1)){
+      const town=GANG_DEF[g].town;
+      const cand=SHIMA_DEF.filter(d=>{const o=S.shima[d.id].owner;
+        if(o===g||o==='gq')return false;
+        if(o===me&&g===S.parent&&parentOK())return false;
+        if(o===me&&nanOn()&&famGang(g))return false; // v31:山守組の身内は攻めてこない
+        if(o===me&&nanOn()&&S.turn<18&&ownedBy(me).length<=1)return false; // v32:はじめの半年は、山守組が最後のシマを守ってくれる
+        if(o===me&&inTruce(g))return false; // v17:手打ち中
+        if(o&&o!==me&&GANG_DEF[g].parent===o)return false; // 親の組は攻めない
+        return townOn(d.town)&&(d.town===town||rnd()<0.2)});
+      if(!cand.length)return;
+      const t=pick(cand);
+      const atk=gangPow(g)*0.45*(0.6+rnd()*0.8), dv=defense(t.id)*(0.6+rnd()*0.8)*(S.shima[t.id].owner===me&&naitsuCount(g)?0.75:1); // v15:内通者がいると守りが弱る
+      const prev=S.shima[t.id].owner;
+      if(atk>dv){
+        S.shima[t.id].owner=g;S.shima[t.id].mk=1;
+        alive().forEach(m=>{if(m.post===t.id)m.post=null});
+        G.pow-=ri(5,15);
+        addKan(g,KAN.win);
+        if(prev===me){addLog(gname(g)+'に'+t.name+'を取られた。');hurtSome(t.id,1);addKan(me,KAN.lose,t.name+'を取られた')}
+        else if(prev&&S.gangs[prev])addKan(prev,KAN.lose);
+        else if(prev&&S.gangs[prev]){S.gangs[prev].pow-=ri(10,25);hurtNamed(prev,0.3);addLog(gname(g)+'が'+gname(prev)+'から'+t.name+'を奪った。')}
+        else addLog(gname(g)+'が'+t.name+'を押さえた。');
+      }else{
+        G.pow-=ri(10,25);hurtNamed(g,0.2);
+        if(prev===me){addLog(gname(g)+'が'+t.name+'に殴りこんだが、追い返した。');hurtSome(t.id,0.5);addKan(me,KAN.defend,t.name+'で追い返した')}
+        else if(prev&&S.gangs[prev])addKan(prev,KAN.defend);
+      }
+      G.pow=Math.max(0,G.pow);
+    }
+  });
+}
+function nextJun(auto){
+  if(S.gameover){finishKan();if(!auto){view={screen:'town',town:homeTown()};closePanel();render()}return}
+  S.turn++;
+  aiAttacks(AI_ATK);
+  dangerJun();
+  if(isD())dCheckOrder();
+  if(nanOn()){nanCheck();if(S.jun===2)broGift()}
+  shinogiJun();
+  if(S.jun===2)monthEnd();
+  else S.jun++;
+  checkNanoru();checkEnd();checkChallenge();
+  if(!S.gameover){evCheck();checkEnd()}
+  if(!S.gameover){S.teban=tebanMax();makeNeta();makeCands();computeWhere();if(isD())dNewOrder();if(nanOn())nanNew()}else finishKan();
+  save();
+  if(!auto){if(S.gameover){view={screen:'town',town:homeTown()};closePanel()}render();if(nanOn()&&!S.gameover){const np=!S.plan||S.plan.k!==mkey();if(S.nan.popup||(S.jun===0&&np)){S.nan.popup=false;view.nanPop=true;openPanel(nanCall())}}if(isD()&&S.d.popup&&!S.gameover){S.d.popup=false;openPanel('<h3>山守から呼び出し</h3>'+yamaCall('naki',S.d.order?'頼むけえ、'+S.d.order.text+'。わしの顔を立ててくれんかいのう。':kuchi('山守義雄'),dPanel()))}}
+}
+// 1か月分の計算(下旬の終わり)
+function monthEnd(){
+  const me=P();
+  let inc=0;ownedBy(me).forEach(d=>inc+=income(d.id));
+  const mkSum=BLD.filter(b=>b.mk).reduce((a,b)=>a+b.mk,0);
+  if(S.shima.k_nakadori.owner===me)inc+=mkSum;
+  if(S.shima.k_kosho.owner===me)inc+=1500;
+  if(S.gurentai)inc+=1500;
+  if(S.evFlag&&S.evFlag.keirin==='muraoka'&&S.gangs.muraoka&&keirinOpen())inc+=1000; // v17:競輪場で村岡組についた分(推定)
+  // シノギに出た組員の稼ぎ(腕×15円・推定)
+  const sinogi=free().filter(m=>jobOf(m)==='shinogi').reduce((a,m)=>a+m.ude*5+(m.saikaku||40)*12,0); // v15:腕×5+才覚×12(推定)
+  inc+=sinogi;S.lastInc=inc;
+  const cost=alive().length*(S.gurentai?200:600);
+  const ex=monthlyCosts();
+  S.money+=inc-cost-ex.total;
+  addLog('上がり '+yen(inc)+'、組員の食いぶち '+yen(cost)+(ex.total?'、ほかの出費 '+yen(ex.total):'')+'。');
+  // 差し入れ:服役中の者の忠義が上がる。差し入れのない役名つきの者は忠義が下がる
+  alive().filter(m=>m.st==='服役').forEach(m=>{if(m.sashi)m.chu=Math.min(100,m.chu+2);else if(m.named)m.chu=Math.max(0,m.chu-1)});
+  // 修業と休み
+  alive().forEach(m=>{const j=jobOf(m);
+    const g=growth(m);
+    if(j==='shugyo'&&m.st==='元気'){if(g>0&&rnd()<0.6*g)m.ude=Math.min(90,m.ude+1);if(g<0&&rnd()<0.3)m.ude=Math.max(10,m.ude-1)}
+    if(j==='shinogi'&&m.st==='元気'&&g>0&&rnd()<0.4*g)m.saikaku=Math.min(95,(m.saikaku||40)+1);
+    if(g<0&&j!=='shugyo'&&rnd()<0.15)m.ude=Math.max(10,m.ude-1);
+    if(j==='mochiba'&&m.st==='元気')m.teg=(m.teg||0)+0.2;
+    if(j==='yasumi'){m.chu=Math.min(100,m.chu+1);if(m.st==='けが'&&m.heal>1)m.heal--}});
+  if(parentOK()){
+    {const pp=nanOn()&&S.nan.prepaid;if(pp)S.nan.prepaid=0;const T=pp?0:tribute();if(S.money>=T){S.money-=T;S.gangs[S.parent].money+=T;S.parentRel=Math.min(100,S.parentRel+2)}
+    else{S.parentRel-=25;addLog(gname(S.parent)+'への上納金が払えなかった。親の組の機嫌が悪い。');
+      if(S.parentRel<=0){S.parentRel=0;addLog(gname(S.parent)+'から縁を切られた。');addKan(P(),KAN.enkiri,'親の組から縁を切られた')}}}
+  }
+  // けが・服役から戻る(役名つきの人もふくむ)
+  roster().concat(Object.values(S.people)).forEach(m=>{if(m.heal>0){m.heal--;if(m.heal===0&&(m.st==='けが'||m.st==='服役')){
+    if(m.st==='服役'&&(roster().includes(m))){addKan(P(),KAN.tsutome,m.name+'がつとめを終えた');m.teg=(m.teg||0)+3}
+    if(m.named&&m.st==='服役'&&m.gang===P()){m.chu=Math.min(100,m.chu+10);m.rank=m.rank==='若い衆'?'幹部':m.rank;addLog(m.name+'がつとめを終えて帰ってきた。')}
+    m.st='元気';m.sashi=false;m.mimai=false}}});
+  SHIMA_DEF.filter(d=>d.grow).forEach(d=>{S.shima[d.id].inc=Math.min(9000,Math.round(S.shima[d.id].inc*1.03+20))});
+  // 警察(昭和39年からは頂上作戦できびしくなる)
+  const h=heat()+(S.gurentai?3:0);
+  const cut=(TSUKE_CUT[S.tsuke||0]||0)*(S.y>=1964?0.5:1);
+  const warn=S.raidWarn&&S.raidWarn>=S.turn?0.3:1; // v12:手入れのネタ
+  if(rnd()<Math.min(0.45,h*0.012)*(1-cut)*warn){
+    const fine=ri(1000,4000);S.money-=fine;
+    const f=free().filter(m=>!m.boss);
+    addKan(P(),KAN.tetsuire,'警察の手入れ');
+    if(f.length&&rnd()<0.5){const m=pick(f);m.st='服役';m.heal=ri(3,8);m.post=null;addLog('警察の手入れ。'+m.name+'が引っぱられ、罰金 '+yen(fine)+'。')}
+    else addLog('警察の手入れ。罰金 '+yen(fine)+'。');
+  }
+  // 頂上作戦の時代は、つけ届けがばれると幹部が挙げられることがある
+  if(S.y>=1964&&S.tsuke>0&&rnd()<0.03*S.tsuke){
+    const k=free().filter(m=>!m.boss&&(m.rank==='若頭'||m.rank==='幹部'||m.named));
+    const fine=ri(3000,8000);S.money-=fine;
+    if(k.length){const m=pick(k);m.st='服役';m.heal=ri(12,24);m.post=null;addLog('警察へのつけ届けがばれた。'+m.name+'が挙げられ、罰金 '+yen(fine)+'。')}
+    else addLog('警察へのつけ届けがばれた。罰金 '+yen(fine)+'。');
+  }
+  if(S.y>=1964&&rnd()<0.05)mapGangs().forEach(g=>{if(rnd()<0.3)hurtNamed(g,1)});
+  // 自分の組の役名つきの人の寝返り
+  alive().filter(m=>m.named&&!m.self).forEach(m=>{
+    if((m.traits.includes('nimai')||m.traits.includes('ya'))&&m.chu<45&&rnd()<0.03){
+      const to=mapGangs().filter(g=>GANG_DEF[g].town===S.town);if(!to.length)return;
+      const g=pick(to);m.gang=g;m.post=null;addLog(m.name+'が'+gname(g)+'に寝返った。');
+    }
+  });
+  // コンピューターの組
+  mapGangs().forEach(g=>{
+    const G=S.gangs[g];if(!G)return;
+    G.money+=ownedBy(g).reduce((a,d)=>a+income(d.id),0)-G.pow*20;
+    G.pow=Math.min(G.base*1.6,G.pow+ri(4,9)+ownedBy(g).length*3);
+    if(G.money>8000&&rnd()<0.4){G.pow+=ri(10,25);G.money-=5000}
+    G.money=Math.max(-5000,G.money);
+    if(G.pow<40)return;
+  });
+  // シマも勢いもなくなった組はつぶれる
+  mapGangs().forEach(g=>{
+    if(ownedBy(g).length===0&&S.gangs[g].pow<30&&S.y>GANG_DEF[g].year){
+      const par=GANG_DEF[g].parent;
+      peopleOf(g).forEach(p=>{if(par&&S.gangs[par])p.gang=par;else{p.st='堅気'}});
+      if(!S.fallen)S.fallen=[];S.fallen.push({g,name:gname(g),kan:kanOf(g)});
+      delete S.gangs[g];addLog(gname(g)+'がつぶれた。');
+    }
+  });
+  if(S.money<0){
+    alive().forEach(m=>{if(m.named)m.chu=Math.max(0,m.chu-5)});
+    const f=S.members.filter(m=>(m.rank==='若い衆'||m.rank==='仲間')&&m.st!=='破門'&&m.st!=='死亡');
+    if(f.length){const m=pick(f);m.st='破門';m.post=null;addLog('金が回らず、'+m.name+'が抜けた。');addKan(P(),KAN.hamon,m.name+'が抜けた')}
+    S.money=Math.max(S.money,-20000);
+  }
+  if(S.y===1952&&S.m===11)addLog('広島競輪場ができる。来月から上がりが入る(昭和27年12月14日に第1回の市営競輪)。');
+  shinogiMonth();S.heatAdd=(S.heatAdd||0)*0.8;
+  if(isD()){dFate();if(S.m%3===0)dSakazuki();dAtome()}
+  betrayal();if(S.m%3===0&&!dActive())mySakazuki();if(S.m===12)yearPass();
+  mapGangs().forEach(g=>{const G=S.gangs[g];if(G)G.base=G.base*1.004}); // v15:敵の組も新人を育てて、年ごとに強くなる
+  // v14:忠義の低い役名つきの組員は、ほかの組に引き抜かれることがある
+  alive().filter(m=>m.named&&!m.self&&m.chu<40&&m.st==='元気').forEach(m=>{if(rnd()<0.03){const to=mapGangs().filter(g=>GANG_DEF[g].town===S.town&&g!==S.parent&&!(isD()&&g==='yamamori'));if(!to.length)return;const g=pick(to);m.gang=g;m.post=null;addLog(m.name+'が'+gname(g)+'に引き抜かれた。')}});
+  if(S.m%6===0){addKan(me,ownedBy(me).length*KAN.shima,'半年のシマ('+ownedBy(me).length+')');mapGangs().forEach(g=>addKan(g,ownedBy(g).length*KAN.shima))}
+  checkNanoru();
+  checkEnd();
+  if(!S.gameover&&S.y===END_YEAR&&S.m===END_MONTH){S.gameover=true;S.ended=true;addLog('昭和31年2月。ひとつの時代が終わった。'+gname(P())+'はシマ'+ownedBy(P()).length+'つを守りきった。');return}
+  S.m++;S.jun=0;if(S.m>12){S.m=1;S.y++}
+  for(let f=1;f<=MAX_FILM;f++)if(FILM_YEARS[f]===S.y&&S.m===1&&f>S.film){arrive(f,false);bFollow(false)}
+}
+// 前の版との互換:1か月(3旬)進める
+function nextMonth(auto){for(let k=0;k<3&&!S.gameover;k++){const j=S.jun;nextJun(true);if(j===2)break}if(!auto)render()}
+function checkNanoru(){
+  if(S.gurentai&&ownedBy(P()).length>=NANORU_SHIMA){
+    S.gurentai=false;
+    if(/愚連隊$/.test(gname(P()))){
+      const boss=S.members.find(m=>m.boss)||S.members[0];
+      const sei=(boss.name.split(/[ 　]/)[0]||'新').slice(0,4);
+      let nm=sei+'組';
+      if(Object.values(GANG_DEF).some(g=>g.name===nm))nm=sei+'一家';
+      S.gname[P()]=nm;
+    }
+    S.home=ownedBy(P())[0].id;
+    alive().forEach(m=>{if(m.rank==='頭')m.rank='組長';else if(m.rank==='仲間')m.rank='若い衆'});
+    const w=alive().find(m=>m.rank==='若い衆');if(w)w.rank='若頭';
+    addLog('シマを'+NANORU_SHIMA+'つ押さえ、代紋をかかげて「'+gname(P())+'」を名乗った。');
+  }
+}
+function checkEnd(){
+  const n=ownedBy(P()).length;
+  if(S.gurentai){if(alive().length<2){S.gameover=true;addLog(gname(P())+'はちりぢりになった。')}}
+  else if(n===0){S.gameover=true;addLog(gname(P())+'はシマをすべて失った。')}
+}
+function hurtSome(id,p){
+  alive().filter(m=>m.post===id||rnd()<0.15).forEach(m=>{if(m.st==='元気'&&rnd()<p*0.5){m.st='けが';m.heal=ri(1,3)}});
+}
+
+// ===== 攻める =====
+function attack(id,ids){
+  const d=def(id),s=S.shima[id],me=P();
+  if(nanOn()&&s.owner&&s.owner!==me&&famGang(s.owner))return '山守組の身内のシマには手を出せない。内輪では争わない。';
+  let team=ids.map(i=>findMember(i)).filter(m=>m&&m.st==='元気');
+  if(!team.length)return '組員を選んでください。';
+  if(!townOn(d.town))return 'この町には、まだ行けない。';
+  if(!useTeban())return '手番が残っていません。旬を進めてください。';
+  const prev=s.owner;
+  let pre='';
+  // 臆病な者は逃げることがある
+  const ran=team.filter(m=>(m.traits&&m.traits.includes('oku')&&rnd()<0.35)||((m.dokyo||50)<30&&rnd()<0.25));
+  if(ran.length){team=team.filter(m=>!ran.includes(m));pre+=ran.map(m=>m.name).join('、')+'は土壇場で逃げた。';ran.forEach(m=>{m.chu=Math.max(0,m.chu-5)})}
+  if(isD()&&prev==='yamamori'&&dActive()){S.d.shin=0;dHamon('山守組のシマに弓を引いた')}
+  if(prev&&prev===S.parent&&parentOK()){S.parentRel=0;pre+=gname(S.parent)+'に弓を引き、親の組と手を切った。';addKan(P(),KAN.enkiri,'親の組と手を切った')}
+  if(nanOn()&&broList().length)pre+=broList().map(p=>p.name).join('、')+'が兄弟分として加勢した。';
+  if(!team.length){addLog(pre+'殴りこみは取りやめになった。');save();return pre+'殴りこみは取りやめになった。'}
+  const atk=(team.reduce((a,m)=>a+m.ude,0)+(nanOn()?broAtk():0))*(1+CAR[S.car||0].atk)*(0.6+rnd()*0.8)*(planHas('attack')?1.1:1);
+  const dv=defense(id)*(0.6+rnd()*0.8);
+  let msg;
+  if(atk>dv){
+    s.owner=me;s.mk=1;
+    team.forEach(m=>{m.post=id;m.job='mochiba';m.ude=Math.min(99,m.ude+ri(1,3));m.dokyo=Math.min(99,(m.dokyo||50)+ri(0,2));m.teg=(m.teg||0)+2;if(m.named)m.chu=Math.min(100,m.chu+2);if(rnd()<0.2){m.st='けが';m.heal=ri(1,2)}});
+    if(prev&&S.gangs[prev]){S.gangs[prev].pow=Math.max(0,S.gangs[prev].pow-ri(15,30));hurtNamed(prev,0.4);if(rnd()<0.3)setDanger(prev,4,gname(prev)+'が、'+d.name+'の仕返しをねろうとる')}
+    if(!S.home)S.home=id;
+    msg=d.name+'を取った。';addKan(me,KAN.win,d.name+'を取った');if(prev&&S.gangs[prev])addKan(prev,KAN.lose);
+    if(nanOn())nanOnAttack(prev,true);
+  }else{
+    team.forEach(m=>{if(rnd()<0.45){m.st='けが';m.heal=ri(1,4)}else if(rnd()<0.08&&!m.boss){m.st='死亡';addKan(me,KAN.dead,m.name+'が死んだ');if(m.named)addLog(m.name+'が殴りこみで命を落とした。')}});
+    msg=d.name+'への殴りこみは失敗した。';
+    if(nanOn())nanOnAttack(prev,false);
+  }
+  if(rnd()<0.25){const f=team.filter(m=>m.st!=='死亡'&&!m.boss);if(f.length){const m=pick(f);m.st='服役';m.heal=ri(4,10);m.post=null;msg+=' '+m.name+'が警察に挙げられた。'}}
+  addLog(pre+msg);checkNanoru();checkEnd();save();return pre+msg;
+}
+// ===== v08 お金の使い道 =====
+function cap(){return S.gurentai?10:OFFICE[S.office||0].cap}
+function monthlyCosts(){
+  const o={office:S.gurentai?0:OFFICE[S.office||0].upkeep, car:CAR[S.car||0].upkeep, tsuke:TSUKE[S.tsuke||0]||0,
+    sashi:alive().filter(m=>m.st==='服役'&&m.sashi).length*SASHI,
+    giri:S.gurentai?0:giriCost(ownedBy(P()).length)};
+  o.total=o.office+o.car+o.tsuke+o.sashi+o.giri;return o;
+}
+function buyOffice(){const n=(S.office||0)+1;if(S.gurentai||n>=OFFICE.length||S.money<OFFICE[n].cost)return false;
+  S.money-=OFFICE[n].cost;S.office=n;addLog('事務所を建て替えた。今日から「'+OFFICE[n].name+'」。');addKan(P(),KAN.office[n],'事務所の建て替え');save();return true}
+function buyCar(){const n=(S.car||0)+1;if(n>=CAR.length||S.money<CAR[n].cost)return false;
+  S.money-=CAR[n].cost;S.car=n;addLog(CAR[n].name+'を手に入れた。');save();return true}
+function setTsuke(i){S.tsuke=Math.max(0,Math.min(TSUKE.length-1,i));save()}
+function setSashi(id,on){const m=findMember(id);if(m&&m.st==='服役'){m.sashi=!!on;save()}}
+function doMimai(id){const m=findMember(id);if(!m||m.st!=='けが'||m.mimai||S.money<MIMAI||!useTeban())return false;
+  S.money-=MIMAI;m.mimai=true;m.heal=Math.max(0,m.heal-1);m.chu=Math.min(100,m.chu+3);
+  if(m.heal===0){m.st='元気';m.mimai=false}
+  addLog(m.name+'を見舞った。');save();return true}
+function iwaiDone(){return S.iwaiMonth===mkey()}
+function doIwai(){if(!parentOK()||iwaiDone()||S.money<IWAI||!useTeban())return false;
+  S.money-=IWAI;S.iwaiMonth=mkey();S.parentRel=Math.min(100,S.parentRel+15);addLog(gname(S.parent)+'に祝い金を届けた。');save();return true}
+function setJob(id,j){const m=findMember(id);if(m&&JOBS[j]){m.job=j;save()}}
+function recruit(){if(S.money<3000||alive().length>=cap()||!useTeban())return false;S.money-=3000;const m=newMember(S.gurentai?'仲間':'若い衆');S.members.push(m);addLog(m.name+(S.gurentai?'が仲間に加わった。':'が盃を受けた。'));save();return true}
+
+// ===== 自動プレイ(テスト用) =====
+function autoTurn(){
+  const me=P();
+  // お金の使い道(自動プレイ)
+  if(!S.gurentai&&S.office<2&&S.money>OFFICE[S.office+1].cost+15000)buyOffice();
+  if(S.car<2&&S.money>CAR[S.car+1].cost+15000)buyCar();
+  setTsuke(heat()>20?2:heat()>10?1:0);
+  if(parentOK()&&S.parentRel<70&&S.money>10000&&S.jun===0)doIwai();
+  alive().forEach(m=>{if(m.st==='服役')setSashi(m.id,m.named||S.money>20000);if(m.st==='けが'&&m.named&&S.money>5000)doMimai(m.id)});
+  while(S.money>12000&&alive().length<cap()&&S.teban>1)if(!recruit())break;
+  const own=ownedBy(me);
+  // 仕事ふり:けが人は休み、腕の低い者は修業、余った者の一部はシノギ
+  alive().forEach((m,i)=>{if(m.boss){m.job='mochiba';return}
+    if(m.st==='けが')m.job='yasumi';else if(m.ude<40)m.job='shugyo';else if(i%5===4)m.job='shinogi';else m.job='mochiba'});
+  free().forEach((m,i)=>{if(!m.post&&own.length)m.post=own[i%own.length].id});
+  const f=free();
+  if(f.length>=2&&S.teban>0&&rnd()<0.2){
+    const tgt=SHIMA_DEF.filter(d=>{const o=S.shima[d.id].owner;return townOn(d.town)&&o!==me&&o!=='gq'&&!(o===S.parent&&parentOK())})
+      .sort((a,b)=>((a.town!==S.town)-(b.town!==S.town))*30+defense(a.id)-defense(b.id))[0];
+    if(tgt){const team=f.sort((a,b)=>b.ude-a.ude).slice(0,Math.min(f.length,4)).map(m=>m.id);attack(tgt.id,team)}
+  }
+  if(S.jun===2)own.forEach(d=>{const s=S.shima[d.id];if(S.teban<=0)return;if(heat()>25&&s.mk>1)setMk(d.id,-1);else if(rnd()<0.1&&s.mk<3)setMk(d.id,1)});
+  if(nanOn()){nanAuto();nanAutoBro()}
+  // v14:D の自動プレイ
+  if(dActive()){const o=S.d.order;
+    if(o&&o.type==='money')dAnswer(S.money>o.amt+3000?'pay':'no');
+    if(o&&o.type==='migawari')dAnswer(alive().filter(m=>!m.boss&&m.st==='元気').length>3?'shatei':rnd()<0.5?'self':'no');
+    if(o&&o.type==='take'&&S.teban>0){const f2=free().sort((a,b)=>b.ude-a.ude).slice(0,4).map(m=>m.id);if(f2.length>=2)attack(o.target,f2)}
+    if(o&&o.type==='mihari'&&S.teban>0){for(const yy of [false,true]){S.yoru=yy;const x=allShops().find(x=>peopleAt(x.gid).some(p=>p.name===o.target));if(x){talkTo(o.target);break}}}
+    if(S.teban>1&&rnd()<0.3){for(const yy of [false,true]){S.yoru=yy;const x=allShops().find(x=>peopleAt(x.gid).some(p=>HACHININ.includes(p.name)&&p.gang!==P()));if(x){const p=peopleAt(x.gid).find(p=>HACHININ.includes(p.name)&&p.gang!==P());if(p.name==='山守義雄'&&S.d.kaoMonth!==mkey())dKao();else talkTo(p.name);break}}}
+    if(dCanIndep()&&rnd()<0.3)dIndep();
+    else if(dActive()&&dDoshi().length>=2&&rnd()<0.1)dRebel();
+  }
+  // v15:新人の候補に声をかける/内通のネタを拾ったら破門
+  if(S.teban>1&&S.money>6000&&alive().length<cap()&&rnd()<0.3){for(const x of allShops()){if(x.town!==S.town)continue;const c=candAt(x.gid);if(c&&c.ude+c.dokyo>110){candHire(x.gid);break}}}
+  alive().filter(m=>m.naitsuKnown&&m.naitsu).forEach(m=>naitsuDo(m.id,m.chu<20?'hamon':'yurusu'));
+  // v16:しのぎ(余った手番で)
+  if(S.teban>0&&rnd()<0.25){const own2=allShops().filter(x=>S.shima[x.sid].owner===P()||x.town===S.town);const opts=[];
+    own2.forEach(x=>Object.keys(SHINOGI).forEach(k=>{if(SHINOGI[k].shop(x)&&shinogiAvail(k)&&!(k==='hiropon'&&hiroponLaw()&&rnd()<0.7))opts.push([k,x.gid])}));
+    if(opts.length){const [k,g]=pick(opts);const y=S.yoru;S.yoru=!(OPEN.hiru.includes(shopByGid(g).sh.kind));const a=k==='kinyu'?(S.money>30000?10000:5000):k==='yami'?3000:k==='kogyo'?8000:0;if(!a||S.money>a+5000)doShinogi(k,g,a);S.yoru=y}}
+  // v12:歩く(ネタを拾う・ときどき引き抜く)
+  allShops().forEach(x=>{if(x.town!==S.town)return;const nt=netaAt(x.gid);if(nt&&rnd()<0.3){const y=S.yoru;S.yoru=!(OPEN.hiru.includes(x.sh.kind));takeNeta(x.gid);S.yoru=y}});
+  if(S.teban>0&&S.money>8000&&rnd()<0.15){const y=S.yoru;let done=false;for(const yy of [false,true]){if(done)break;S.yoru=yy;
+    for(const x of allShops()){if(x.town!==S.town)continue;const p=peopleAt(x.gid).find(p=>canPoach(p)&&p.chu<50);if(p){poach(p.name);done=true;break}}}S.yoru=y}
+  if(S.teban>0&&own.length&&rnd()<0.2){const w=own.slice().sort((a,b)=>defense(a.id)-defense(b.id))[0];guardShima(w.id)}
+  if(dangerOn()&&S.teban>0){if(rnd()<0.5)doMachibuse();else doHide()} // v17
+  nextJun(true);
+}
+function autoplay(months,seed,passive,opt){
+  if(seed!=null){let x=seed>>>0;rnd=()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
+  newGame(opt);AUTO=true;
+  const errs=[];
+  for(let i=0;i<months*3;i++){
+    if(S.gameover)break;
+    if(S.teban<0||S.teban>TEBAN_MAX)errs.push('teban '+S.teban+' at '+i);
+    try{if(passive)nextJun(true);else autoTurn()}catch(e){errs.push(String(e&&e.stack||e));break}
+    if(!Number.isFinite(S.money))errs.push('money NaN at '+i);
+    S.maxMoney=Math.max(S.maxMoney||0,S.money);
+    SHIMA_DEF.forEach(d=>{const o=S.shima[d.id].owner;if(o!==null&&o!=='gq'&&o!==P()&&!S.gangs[o])errs.push('bad owner '+o+' '+d.id)});
+    if(S.gangs[P()])errs.push('player is also AI');
+  }
+  rnd=Math.random;AUTO=false;
+  save();
+  const ppl=Object.values(S.people);
+  return {errs,months:S.turn,jun:S.turn,date:nengo(),money:S.money,members:alive().length,shima:ownedBy(P()).length,gameover:S.gameover,ended:!!S.ended,
+    gurentai:S.gurentai,name:gname(P()),film:S.film,people:ppl.length,named:alive().filter(m=>m.named).length,
+    kan:kanOf(P()),rank:S.result?S.result.rank:0,of:S.result?S.result.of:0,title:S.result?S.result.title:'',dead:ppl.filter(p=>p.st==='死亡').length,gangs:aiGangs().length,office:S.office,car:S.car,tsuke:S.tsuke,maxMoney:S.maxMoney||0};
+}
+
+// ===== v17:広島弁の台詞・出来事・危ない気配 =====
+// 台詞はすべてこのゲームのために書いた広島弁(映画の台詞はそのまま使わない)。
+// 出来事の年月は引き継ぎ資料の年表(出典つき)による。昭和30年の仮出所の月は推定。
+const CHARA_IMG={'山守義雄':'c_yamamori_yoshio.jpg','槙原政吉':'c_makihara_masakichi.jpg','土居清':'c_doi_kiyoshi.jpg','新開宇市':'c_shinkai_uichi.jpg','大久保憲一':'c_okubo_kenichi.jpg','矢野修司':'c_yano_shuji.jpg','広能昌三':'c_hirono_shozo.jpg','若杉寛':'c_wakasugi_hiroshi.jpg','大友勝利':'c_otomo_katsutoshi.jpg','坂井鉄也':'c_sakai_tetsuya.jpg','松永弘':'c_matsunaga_hiroshi.jpg','武田明':'c_takeda_akira.jpg','江田省一':'c_eda_shoichi.jpg','江田省三':'c_eda_shoichi.jpg','山中正治':'c_yamanaka_seiji.jpg','神原精一':'c_kanbara_seiichi.jpg','村岡常夫':'c_muraoka_tsuneo.jpg','山方新一':'c_yamakata_shinichi.jpg','大友長次':'c_otomo_chouji.jpg'};
+const KUCHI={
+ '山守義雄':['わしゃあ、あんたらのためを思うて言うとるんで。','金の話は、あとでゆっくりしようや。のう。','わしが頭を下げとるんじゃけえ、聞いてくれんかいのう。','若いもんが勝手をしよって、わしゃ知らんかったんよ。'],
+ '坂井鉄也':['組のことは、わしが仕切る。文句があるなら言うてみい。','親分の顔を立てるのも、もう限りがあるで。','腕のない者に、ついてくる若い衆はおらん。'],
+ '広能昌三':['わしは、筋の通らん話には乗れん。','義理だけは、欠いたらいけんのじゃ。','つとめに行け言うなら、行くわい。'],
+ '矢野修司':['なめられたら、しまいじゃけえのう。','わしゃ、逃げも隠れもせんで。'],
+ '神原精一':['風向きが変わったら、乗りかえるのが利口いうもんよ。','わしは、勝つ方につくだけじゃ。'],
+ '槙原政吉':['ま、まあ、落ち着きんさいや。','わしゃ、親分に言われたとおりにしよるだけで。','あぶない橋は、わたらんのが一番よ。'],
+ '山方新一':['兄貴には、ようしてもろうとる。','静かに暮らせりゃ、それでええんじゃがのう。'],
+ '新開宇市':['坂井のやり方にゃ、ついていけん。','わしの舎弟に手を出したら、ただじゃおかんで。'],
+ '土居清':['呉の町は、昔からわしらが守ってきたんじゃ。','新しい組が、でかい顔をしよるのう。'],
+ '若杉寛':['盃を交わした以上、兄弟の敵はわしの敵じゃ。','わしゃ、口より先に手が出るけえのう。'],
+ '大久保憲一':['もめごとは、酒の席で収めるもんよ。','わしの顔に免じて、ここは引いてくれんか。'],
+ '上田透':['いかさまをやられて、黙っとれるかい。'],
+ '有田俊雄':['兄貴の言うことしか、聞かんけえの。'],
+ '村岡常夫':['広島の町は、話し合いで分けりゃええ。','わしの組を、ようも甘う見てくれたのう。'],
+ '松永弘':['若いのを抑えるのも、わしの仕事よ。'],
+ '山中正治':['わしは、親分のためなら何でもやる。','つまらん男で終わりとうないんじゃ。'],
+ '大友勝利':['金も女も、取ったもんの勝ちじゃろうが。','わしらテキ屋をなめたら、えらい目にあうで。'],
+};
+function kuchi(name,k){const L=KUCHI[name];if(!L)return null;return L[(k!=null?k:hash(name+'|'+(S?S.turn:0)))%L.length]}
+const SIL='<svg class="esil" viewBox="0 0 56 56"><rect width="56" height="56" rx="6" fill="#3a2e22"/><circle cx="28" cy="21" r="10" fill="#0d0a07"/><path d="M7 56c2-14 10-20 21-20s19 6 21 20z" fill="#0d0a07"/></svg>';
+function face(name,mood){const s=faceSrc(name,mood);return s?'<img class="eface" src="'+s+'" alt="">':SIL}
+function evLine(who,text){
+  if(!who)return '<div class="eline enar">'+esc(text)+'</div>';
+  let mood=null;if(who.includes(':')){[who,mood]=who.split(':')}
+  return '<div class="eline"><div class="ewho">'+face(who,mood)+'<span>'+esc(who.length>4?who.slice(0,4):who)+'</span></div><div class="etext"><b>'+esc(who)+'</b>「'+esc(text)+'」</div></div>';
+}
+// 小さな道具
+function alivePerson(n){const p=S.people[n];return p&&p.st!=='死亡'&&p.st!=='堅気'?p:null}
+function underYama(){return P()!=='yamamori'&&((S.parent==='yamamori'&&parentOK())||dActive())}
+function isYamaSelf(){return P()==='yamamori'}
+function oneMember(){const c=free().filter(m=>!m.boss&&!m.self);return c.length?c.sort((a,b)=>b.ude-a.ude)[0]:null}
+function setTruce(g,n){if(!g||!S.gangs[g])return;if(!S.truce)S.truce={};S.truce[g]=S.turn+n;if(S.danger&&S.danger.by===g)S.danger=null}
+function inTruce(g){return S.truce&&S.truce[g]>=S.turn}
+function killNamed(n,msg){
+  const p=S.people[n];if(!p||p.st==='死亡')return false;
+  if(p.self){const b=S.members.find(m=>m.boss);if(b)b.st='死亡';p.st='死亡';addLog(msg);S.gameover=true;addLog(gname(P())+'は親分を失った。');return true}
+  p.st='死亡';p.post=null;if(S.d&&S.d.tegara)delete S.d.tegara[n];addLog(msg);return true;
+}
+// ===== 危ない気配・身を隠す・待ち伏せ =====
+function dangerOn(){return S&&S.danger&&S.danger.until>=S.turn?S.danger:null}
+function setDanger(by,n,why){
+  if(!S||!by||by===P())return;if(by!=='fate'&&(!S.gangs[by]||inTruce(by)))return;
+  const old=dangerOn();if(old&&old.by==='fate'&&by!=='fate')return;
+  S.danger={by,until:S.turn+(n||4),why:why||'だれかに付けねらわれとる'};
+  addLog('危ない気配:'+S.danger.why+'。');
+}
+function hidden(){return S.hide&&S.hide>=S.turn}
+function dangerWho(dg){return dg.by==='fate'?'だれか分からん者':gname(dg.by)}
+function doHide(){if(!dangerOn()||hidden()||!useTeban())return null;S.hide=S.turn+2;const m='親分は身を隠した。次の2旬は、ねらわれにくい。';addLog(m);save();if(!AUTO)render();return m}
+function doMachibuse(){
+  const dg=dangerOn();if(!dg)return null;
+  const team=free().filter(m=>!m.boss&&!m.self).sort((a,b)=>b.ude-a.ude).slice(0,3);
+  if(!team.length||!useTeban())return null;
+  const atk=team.reduce((a,m)=>a+m.ude+(m.dokyo||50)*0.3,0)*(0.6+rnd()*0.8);
+  const g=dg.by,dv=(g==='fate'?70:(S.gangs[g]?gangPow(g)*0.35:30))*(0.6+rnd()*0.8);
+  let msg;
+  if(atk>dv){
+    S.danger=null;if(g==='fate')S.fateCool=S.turn+9;
+    if(S.gangs[g]){S.gangs[g].pow=Math.max(0,S.gangs[g].pow-ri(10,20));hurtNamed(g,0.5)}
+    team.forEach(m=>{m.teg=(m.teg||0)+1;m.dokyo=Math.min(99,(m.dokyo||50)+1)});
+    addKan(P(),3,'待ち伏せで返り討ちにした');
+    msg='待ち伏せが当たった。'+team.map(m=>m.name).join('、')+'が、ねらいに来た'+dangerWho(dg)+'の者を返り討ちにした。';
+    if(rnd()<0.2){const m=pick(team);m.st='服役';m.heal=ri(3,8);m.post=null;msg+=' '+m.name+'が警察に挙げられた。'}
+  }else{
+    const m=pick(team);m.st='けが';m.heal=ri(1,3);dg.until+=2;
+    msg='待ち伏せは空振りじゃった。'+m.name+'がけがをした。気配は消えん。';
+  }
+  addLog(msg);save();if(!AUTO)render();return msg;
+}
+function dangerJun(){
+  const dg=dangerOn();if(!dg||dg.by==='fate'||hidden())return;
+  if(rnd()>0.2)return;
+  const boss=S.members.find(m=>m.boss);
+  const ps=alive().filter(m=>m.st==='元気'&&!m.boss);
+  const t=(boss&&boss.st==='元気'&&(rnd()<0.4||!ps.length))?boss:pick(ps);
+  if(!t)return;
+  if(S.home&&S.shima[S.home]&&S.shima[S.home].guard===S.turn-1){addLog(dangerWho(dg)+'の者がねらいに来たが、守りが固うて手を出せなんだ。');S.danger=null;return}
+  if(t.boss){t.st='けが';t.heal=ri(1,3);addLog('親分の'+t.name+'が、'+dangerWho(dg)+'の者に襲われてけがをした。')}
+  else if(rnd()<0.2){t.st='死亡';t.post=null;addKan(P(),KAN.dead,t.name+'が死んだ');addLog(t.name+'が、'+dangerWho(dg)+'の者に襲われて命を落とした。')}
+  else{t.st='けが';t.heal=ri(1,3);t.post=null;addLog(t.name+'が、'+dangerWho(dg)+'の者に襲われてけがをした。')}
+  S.danger=null;
+}
+function dangerPanel(){
+  const dg=dangerOn();if(!dg){closePanel();render();return}
+  const team=free().filter(m=>!m.boss&&!m.self).sort((a,b)=>b.ude-a.ude).slice(0,3);
+  const bp=dg.by!=='fate'?bossOf(dg.by):null;const bk=bp?kuchi(bp.name):null;
+  let h='<h3 style="color:#e07060">危ない気配</h3><div style="display:flex;gap:12px;align-items:center"><div class="dface">'+(bp?faceBox(bp.name,96):silN(96))+'</div><div><div>'+esc(dg.why)+'。('+esc(dangerWho(dg))+'・あと'+(dg.until-S.turn+1)+'旬)</div>'+(bp?'<div><b>'+esc(bp.name)+'</b>'+(bk?'「'+esc(bk)+'」':'')+'</div>':'<div style="color:#b9ab90">相手の顔は、まだ見えん。</div>')+'</div></div>';
+  if(hidden())h+='<div style="color:#e8c27a">親分は身を隠しとる(あと'+(S.hide-S.turn+1)+'旬)。</div>';
+  if(view.dMsg)h+='<div style="color:#e8c27a">'+esc(view.dMsg)+'</div>';
+  h+='<div class="row"><button '+(S.teban<=0||hidden()?'disabled ':'')+'onclick="view.dMsg=doHide();dangerPanel()">身を隠す(手番1・2旬)</button>'+
+    '<button '+(S.teban<=0||!team.length?'disabled ':'')+'onclick="view.dMsg=doMachibuse();dangerPanel()">待ち伏せする(手番1・'+(team.length?esc(team.map(m=>m.name).join('、')):'出せる者がおらん')+')</button></div>';
+  h+='<div style="font-size:13px;color:#b9ab90">気配があるあいだは、親分や組員が襲われることがある。シマの守りを固めた旬も、ねらわれにくい。</div>';
+  openPanel(h);
+}
+// ===== 出来事 =====
+// lines():[[話す人,台詞]](話す人が空ならナレーション)/ch():[{t,f}] f は結果の文を返す
+const EVENTS=[
+ {id:'yamiichi',y:1946,m:3,j:0,img:'ev01.jpg',title:'闇市のいざこざ',
+  lines:()=>[['','昭和21年の春。呉の駅前の闇市で、復員してきた男たちと、闇市を仕切る者たちがにらみ合うとる。'],['町の者','あんたら、なんとかしてくれんかいのう。このままじゃ、店が出せんけえ。']],
+  ch:()=>[
+   {t:'割って入って収める',f:()=>{addKan(P(),3,'闇市のいざこざを収めた');S.heatAdd=(S.heatAdd||0)+2;const m=oneMember();let r='あんたらが間に入って、その場は収まった。町の者の見る目が変わった。';if(m&&rnd()<0.3){m.st='けが';m.heal=1;r+=' '+m.name+'がかすり傷を負うた。'}return r}},
+   {t:'金を握らせて収める(1,000円)',ok:()=>S.money>=1000,f:()=>{S.money-=1000;addKan(P(),1,'闇市のもめごとを金で収めた');return '金で話をつけた。もめごとは静かに収まった。'}},
+   {t:'見て見ぬふりをする',f:()=>{const o=S.shima.k_yamiichi&&S.shima.k_yamiichi.owner;if(o&&S.gangs[o])S.gangs[o].pow+=5;return 'もめごとは大きゅうなり、闇市を仕切る者たちが幅を利かせはじめた。'}}]},
+ {id:'kyodai',y:1948,m:8,j:0,img:'ev05.jpg',title:'兄弟盃',
+  cond:()=>alivePerson('若杉寛')&&S.people['若杉寛'].gang==='doi'&&S.gangs.doi&&P()!=='doi'&&!S.gurentai,
+  lines:()=>[['','土居組の若頭・若杉が、ひそかに会いたいと言うてきた。'],['若杉寛','土居の親分のやり方にゃ、もうついていけん。あんたとなら、兄弟になってもええ思うとる。']],
+  ch:()=>[
+   {t:'盃を交わす(若杉が一家に加わる)',f:()=>{const p=S.people['若杉寛'];p.gang=P();p.rank='幹部';p.chu=80;p.post=null;if(S.gangs.doi)S.gangs.doi.pow=Math.max(0,S.gangs.doi.pow-10);addKan(P(),3,'若杉と兄弟盃');addShin(5,'土居組を割った');setDanger('doi',4,'土居組の者が、若杉の行き先をかぎ回っとる');return '神棚の前で盃を交わした。若杉が一家に加わった。土居組は面子をつぶされた。'}},
+   {t:'断る',f:()=>'若杉は黙ってうなずき、帰っていった。'}]},
+ {id:'tobaku',y:1949,m:4,j:0,img:'ev02.jpg',title:'賭場のもめごと',
+  lines:()=>[['','昭和24年。呉の賭場で、上田が「いかさまじゃ」と騒ぎだした。上田は、呉の長老・大久保の遠縁にあたる。'],['上田透','いかさまをやられて、黙っとれるかい。'],['','賭場には、あんたの若い衆もおる。']],
+  ch:()=>[
+   {t:'叩き出す',f:()=>{S.evFlag.tobaku='kick';addKan(P(),2,'賭場で難癖を叩き出した');setDanger('ueda',4,'上田組の者が、仕返しをねろうとる');return '上田を賭場から叩き出した。上田は、大久保に泣きついたらしい。'}},
+   {t:'頭を下げて帰ってもらう(500円)',ok:()=>S.money>=500,f:()=>{S.money-=500;S.evFlag.tobaku='bow';return '上田はぶつくさ言いながら、包みを受け取って帰った。'}},
+   {t:'大久保に話を持っていく',f:()=>{S.evFlag.tobaku='okubo';return '大久保のところへ若い衆を走らせた。'}}]},
+ {id:'chusai',y:1949,m:5,j:0,img:'ev03.jpg',title:'料亭での仲裁',
+  cond:()=>S.evFlag.tobaku==='kick'||S.evFlag.tobaku==='okubo',
+  lines:()=>[['','大久保が、料亭の奥座敷に両方を呼んだ。'],['大久保憲一','わしの顔に免じて、ここは手打ちにしてくれんか。'],['大久保憲一','もめごとは、酒の席で収めるもんよ。']],
+  ch:()=>[
+   {t:'手打ちにする(祝儀1,000円)',ok:()=>S.money>=1000,f:()=>{S.money-=1000;addKan(P(),2+(S.evFlag.tobaku==='okubo'?2:0),'大久保の仲裁で手打ち');setTruce('ueda',9);setTruce('doi',6);return '盃を交わして手打ちにした。しばらく上田組と土居組は手を出してこん。'}},
+   {t:'席を立つ',f:()=>{addKan(P(),3,'仲裁の席を蹴った');setDanger('doi',6,'土居組が、面子をつぶされたと息まいとる');return '席を立った。大久保は顔をくもらせた。土居組の目が、こっちに向いた。'}}]},
+ {id:'doi',y:1949,m:10,j:1,img:'ev04.jpg',title:'土居組長がねらわれる夜',
+  cond:()=>alivePerson('土居清')&&S.gangs.doi&&P()!=='doi'&&!S.people['土居清'].self,
+  lines:()=>underYama()?[['','昭和24年10月。山守に呼ばれた。'],['山守義雄:naki','わしの口からは言えんがのう……土居がおったら、呉はいつまでも落ち着かんのよ。あんたなら、分かってくれるじゃろ。']]
+   :isYamaSelf()?[['','昭和24年10月。'],['若い衆','親分、土居をやるなら今ですで。']]
+   :[['','昭和24年10月。呉の町に、土居組長がねらわれとるいう噂が流れた。'],['町の者','山守組の若いのが、土居の屋敷のまわりをうろうろしよるで。']],
+  ch:()=>(underYama()||isYamaSelf()?[
+   {t:'引き受ける(若い衆をひとり出す)',ok:()=>!!oneMember(),f:()=>{const m=oneMember();m.st='服役';m.heal=18;m.post=null;m.teg=(m.teg||0)+5;m.chu=Math.min(100,m.chu+10);killNamed('土居清','土居組の土居清が、屋敷の門の前で倒れた。');if(S.gangs.doi)S.gangs.doi.pow=Math.max(0,S.gangs.doi.pow-40);addKan(P(),8,'土居組長を倒した');addShin(20,'土居を倒した');setDanger('doi',6,'土居組の残りの者が、仕返しをねろうとる');return '夜の門の前で、ことは終わった。'+m.name+'は自首して、長いつとめに出た。'}},
+   {t:'断る',f:()=>{addShin(-15,'土居の件を断った');if(rnd()<0.6){killNamed('土居清','土居組の土居清が、屋敷の門の前で倒れた。');if(S.gangs.doi)S.gangs.doi.pow=Math.max(0,S.gangs.doi.pow-30);return '断った。じゃが数日後、土居は別の者に倒された。山守の機嫌は悪い。'}return '断った。山守は黙って、それきり何も言わなんだ。'}}]
+   :[
+   {t:'土居に知らせる',f:()=>{setTruce('doi',9);addKan(P(),2,'土居に危険を知らせた');if(rnd()<0.5){S.people['土居清'].st='けが';S.people['土居清'].heal=3;return '知らせが間に合うた。土居は命びろいし、恩に着ると言うてきた。'}killNamed('土居清','土居組の土居清が、屋敷の門の前で倒れた。');if(S.gangs.doi)S.gangs.doi.pow=Math.max(0,S.gangs.doi.pow-30);return '知らせは間に合わなんだ。じゃが土居組は、あんたの義理を忘れんじゃろう。'}},
+   {t:'黙って見とく',f:()=>{if(rnd()<0.7){killNamed('土居清','土居組の土居清が、屋敷の門の前で倒れた。');if(S.gangs.doi)S.gangs.doi.pow=Math.max(0,S.gangs.doi.pow-30);return '土居は倒れた。呉の勢力図が変わりはじめる。'}return '噂だけで終わった。土居は用心して、屋敷にこもった。'}}])},
+ {id:'hiro',y:1950,m:2,j:0,img:'b_teki_hiro.jpg',plain:true,title:'広島の争い',
+  cond:()=>townOn('hiro')&&S.gangs.muraoka&&S.gangs.otomo&&P()!=='muraoka'&&P()!=='otomo',
+  lines:()=>[['','昭和25年。広島では、村岡組と大友組が駅前の縄張りをめぐって、にらみ合うとる。'],['大友勝利','わしらテキ屋をなめたら、えらい目にあうで。'],['村岡常夫','広島の町は、話し合いで分けりゃええ。']],
+  ch:()=>[
+   {t:'村岡組と手を組む',f:()=>{setTruce('muraoka',12);setDanger('otomo',4,'大友組の若いのが、うろつきはじめた');return '村岡組と話がついた。大友組はおもしろうない顔をしとる。'}},
+   {t:'大友組と手を組む',f:()=>{setTruce('otomo',12);setDanger('muraoka',4,'村岡組の者が、こっちの動きを見張っとる');return '大友組と手を組んだ。村岡組の目が、こっちに向いた。'}},
+   {t:'どっちにもつかん',f:()=>'どっちにもつかず、ようすを見ることにした。'}]},
+ {id:'uchiwa',y:1951,m:6,j:0,img:'ev06.jpg',title:'山守組の内輪もめ',
+  cond:()=>!!(alivePerson('坂井鉄也')&&alivePerson('新開宇市')&&(S.gangs.yamamori||isYamaSelf())),
+  lines:()=>[['','昭和26年。呉一の組になった山守組の中で、坂井の一派と新開の一派がぶつかりはじめた。'],['坂井鉄也','組のことは、わしが仕切る。文句があるなら言うてみい。'],['新開宇市','坂井のやり方にゃ、ついていけん。'],['山守義雄:niyari','まあまあ、仲ようせえや。のう。']],
+  ch:()=>{const me=dSelf();const L=[];
+   if(me!=='坂井鉄也')L.push({t:'坂井につく',f:()=>{S.evFlag.side='sakai';if(dActive())S.d.me+=3;addKan(P(),2,'内輪もめで坂井についた');if(S.people['坂井鉄也'])S.people['坂井鉄也'].najimi=(S.people['坂井鉄也'].najimi||0)+1;if(S.gangs.shinkai)setDanger('shinkai',4,'新開の舎弟たちが、こっちをにらんどる');return '坂井についた。坂井の一派の勢いが増した。'}});
+   if(me!=='新開宇市')L.push({t:'新開につく',f:()=>{S.evFlag.side='shinkai';['新開宇市','有田俊雄'].forEach(n=>{const p=S.people[n];if(p)p.najimi=(p.najimi||0)+2});addKan(P(),2,'内輪もめで新開についた');return '新開についた。坂井の目つきが変わった。'}});
+   L.push({t:'どっちにもつかん',f:()=>{S.evFlag.side='none';addShin(3,'内輪もめに口を出さなんだ');return '黙って座っとった。山守は満足そうに、うなずいた。'}});return L}},
+ {id:'keirin',y:1952,m:12,j:1,img:'ev07.jpg',title:'広島競輪場の人ごみ',
+  cond:()=>townOn('hiro'),
+  lines:()=>[['','昭和27年12月。宇品にできたばかりの競輪場は、開場の日から人でいっぱいじゃ。村岡組が、競輪場の仕切りを独り占めにしたらしい。'],['大友勝利','競輪場を村岡だけのもんにさせてたまるかい。'],['','人ごみの中で、村岡組と大友組の若い衆がにらみ合うとる。']],
+  ch:()=>[
+   {t:'村岡組につく(競輪の上がりを分けてもらう)',ok:()=>!!S.gangs.muraoka&&P()!=='muraoka',f:()=>{S.evFlag.keirin='muraoka';setTruce('muraoka',9);setDanger('otomo',4,'大友組が、競輪場の件で根に持っとる');return '村岡組と話がついた。月々、競輪の上がりの一部が入る(村岡組があるあいだ)。'}},
+   {t:'大友組につく',ok:()=>!!S.gangs.otomo&&P()!=='otomo',f:()=>{S.evFlag.keirin='otomo';addKan(P(),3,'競輪場で大友組についた');setTruce('otomo',9);setDanger('muraoka',4,'村岡組が、競輪場のまわりで目を光らせとる');return '大友組と並んで立った。村岡組はあからさまに、こっちをにらんだ。'}},
+   {t:'間に入る',f:()=>{if(rnd()<0.5){addKan(P(),5,'競輪場のにらみ合いを収めた');setTruce('muraoka',6);setTruce('otomo',6);return '間に入って、その場は収まった。広島でも名が知られた。'}const m=oneMember();if(m){m.st='けが';m.heal=ri(1,2)}setDanger(S.gangs.otomo?'otomo':'muraoka',4,'競輪場の件で、恨みを買うた');return '間に入ったが、もみ合いになった。'+(m?m.name+'がけがをした。':'')}}]},
+ {id:'arita',y:1954,m:12,j:0,img:'b_jimusho1.jpg',plain:true,title:'有田がつかまる',
+  cond:()=>alivePerson('新開宇市')&&S.people['新開宇市'].st!=='服役',
+  lines:()=>[['','昭和29年12月。新開の舎弟・有田が、呉を逃げだそうとして警察につかまった。'],['','新開の身のまわりが、急にきな臭うなった。']].concat(dSelf()==='新開宇市'?[['有田俊雄','兄貴、すまん……気をつけてつかあさい。']]:[['新開宇市','わしの舎弟に手を出したら、ただじゃおかんで。']]),
+  ch:()=>dSelf()==='新開宇市'?[
+   {t:'身を隠す(しばらくねらわれにくい)',f:()=>{S.hide=S.turn+6;S.fateCool=S.turn+6;return '親分は、しばらく表に出んことにした。'}},
+   {t:'気にせん',f:()=>{setDanger('fate',4,'駅のあたりで、見なれん男たちを見かけた');return '気にせず、いつもどおりにすごすことにした。'}}]
+   :[
+   {t:'新開に知らせる',f:()=>{S.fateGuard=S.fateGuard||{};S.fateGuard['新開宇市']=S.turn+18;addKan(P(),1,'新開に危険を知らせた');if(S.evFlag.side==='sakai'&&dActive())S.d.me=Math.max(0,S.d.me-2);const p=S.people['新開宇市'];if(p)p.najimi=(p.najimi||0)+1;return '新開に知らせた。新開は、しばらく駅に近づかんことにしたらしい。'}},
+   {t:'黙っとく',f:()=>{if(rnd()<0.7&&dSelf()!=='新開宇市'){killNamed('新開宇市','新開宇市が、駅で駅員に化けた男たちに刺された。');return '数日後、新開は駅で刺された。'}return '何も言わなんだ。新開は、運よく何ごともなかった。'}}]},
+ {id:'eki',y:1955,m:6,j:0,img:'ev08.jpg',title:'夜の駅',
+  cond:()=>!!(alivePerson('坂井鉄也')&&alivePerson('山守義雄')),
+  lines:()=>dSelf()==='坂井鉄也'?[['','昭和30年。夜の呉の駅に、つとめを終えた男が降りた。'],['','山守が、あんたを消そうとしとるいう噂が流れてきた。']]
+   :[['','昭和30年。恩赦の減刑もあって、つとめに行っとった男が仮出所した。夜の呉の駅に降りると、山守の使いが待っとった。'],['山守義雄:naki','坂井がのう、わしの言うことを聞かんようになってしもうた。……あんたなら、分かるじゃろ。']],
+  ch:()=>dSelf()==='坂井鉄也'?[
+   {t:'身を隠す(6旬)',f:()=>{S.hide=S.turn+6;S.fateCool=S.turn+9;return 'しばらく、子分の家を転々とすることにした。'}},
+   {t:'気にせん',f:()=>{setDanger('fate',6,'山守の使いが、あんたの行き先を聞きまわっとる');return '噂は噂じゃ、と笑いとばした。'}}]
+   :isYamaSelf()?[
+   {t:'坂井を何とかさせる(若い衆をひとり出す)',ok:()=>!!oneMember(),f:()=>{const m=oneMember();if(rnd()<0.5){m.st='服役';m.heal=24;m.post=null;killNamed('坂井鉄也','坂井鉄也が、子どもへの土産を買うとるところを射たれた。');addKan(P(),5,'坂井を消した');return '坂井は倒れた。'+m.name+'は長いつとめに出た。'}m.st='けが';m.heal=2;return '仕損じた。坂井は、ますます用心するようになった。'}},
+   {t:'放っておく',f:()=>'坂井のことは、しばらく放っておくことにした。'}]
+   :[
+   {t:'引き受ける',ok:()=>!!oneMember(),f:()=>{const m=oneMember();if(rnd()<0.5){m.st='服役';m.heal=24;m.post=null;killNamed('坂井鉄也','坂井鉄也が、子どもへの土産を買うとるところを射たれた。');addKan(P(),6,'坂井を倒した');addShin(15,'坂井の件を引き受けた');return '坂井は倒れた。'+m.name+'は長いつとめに出た。山守は、ほっとした顔をしとる。'}m.st='けが';m.heal=ri(1,3);setDanger('fate',6,'坂井の子分たちが、こっちを探しとる');return '仕損じた。'+m.name+'がけがをした。坂井の子分たちが動きだした。'}},
+   {t:'断る',f:()=>{addShin(-10,'坂井の件を断った');return '断った。山守は「そうか」とだけ言うた。'}},
+   {t:'坂井に知らせる',f:()=>{const p=S.people['坂井鉄也'];p.najimi=(p.najimi||0)+3;addKan(P(),2,'坂井に知らせた');if(dActive()&&rnd()<0.3){addShin(-20,'山守にもれた');return '坂井に知らせた。じゃが、話は山守にもれた。'}return '坂井に知らせた。坂井は黙って、あんたの肩をたたいた。'}}]},
+ {id:'soshiki',img:'ev09.jpg',fallback:'b_jimusho2.jpg',title:'葬儀の祭壇',
+  cond:()=>S.evFlag.sakaiDead&&S.y>=1950&&dSelf()!=='坂井鉄也',
+  lines:()=>[['','坂井の葬儀が、山守組の座敷でしめやかに行われた。祭壇の前には、山守が神妙な顔で座っとる。'],['山守義雄:shinmyo','ええ男じゃったのに……惜しいことをしたのう。'],['','線香の煙の向こうで、だれも口をきかん。']],
+  ch:()=>[
+   {t:'静かに手を合わせる',f:()=>{addKan(P(),1,'坂井の葬儀に出た');addShin(3,'葬儀で山守を立てた');return '静かに手を合わせて、座敷を出た。'}},
+   {t:'山守に背を向けて出ていく',f:()=>{
+     if(dActive()){S.d.goal='独立';S.parentRel=100;S.gname.player=S.d.who.slice(0,2)+'組';addKan(P(),10,'葬儀で山守に背を向けた');return '祭壇に一礼し、山守には目もくれず座敷を出た。今日から、自分の組でやっていく。'}
+     if(S.parent==='yamamori'&&parentOK()){S.parentRel=0;addKan(P(),8,'葬儀で山守に背を向けた');return '山守には目もくれず座敷を出た。山守組とは、これきりじゃ。'}
+     addKan(P(),3,'葬儀で山守に背を向けた');return '山守には目もくれず座敷を出た。呉の者たちは、その背中を見とった。'}}]},
+];
+function evById(id){return EVENTS.find(e=>e.id===id)}
+function evInit(){if(!S.evDone)S.evDone={};if(!S.evFlag)S.evFlag={};if(!S.evq)S.evq=[]}
+function evCheck(){
+  evInit();
+  // 坂井の最期(昭和31年1月上旬。映画の終わりが昭和31年2月とされるので推定)
+  const sk=S.people['坂井鉄也'];
+  if(sk&&sk.st!=='死亡'&&sk.st!=='堅気'&&!sk.self&&S.y===1956&&S.m===1&&S.jun===0)killNamed('坂井鉄也','坂井鉄也が、子どもへの土産を買うとるところを射たれた。');
+  if(sk&&sk.st==='死亡'&&!S.evFlag.sakaiDead){S.evFlag.sakaiDead=S.turn+1;if(S.y<1950)S.evDone.soshiki=1}
+  EVENTS.forEach(e=>{if(S.evDone[e.id])return;
+    if(e.y!=null&&(S.y!==e.y||S.m!==e.m||S.jun!==(e.j||0)))return;
+    let ok=true;try{ok=!e.cond||!!e.cond()}catch(er){ok=false}
+    if(!ok){if(e.y!=null)S.evDone[e.id]=1;return}
+    S.evDone[e.id]=1;
+    if(AUTO){const L=e.ch().filter(c=>!c.ok||c.ok());if(L.length){const c=pick(L);const r=c.f();addLog('【'+e.title+'】'+c.t+'。'+r)}}
+    else S.evq.push(e.id);
+  });
+}
+function evChoose(i){
+  const id=S.evq[0],e=evById(id);if(!e)return;
+  const L=e.ch();const c=L[i];if(!c||(c.ok&&!c.ok()))return;
+  const r=c.f();S.evRes={id,t:c.t,r};addLog('【'+e.title+'】'+c.t+'。'+r);checkEnd();save();showEv();
+}
+function evNext(){S.evq.shift();S.evRes=null;save();$('ev').classList.remove('show');render()}
+function showEv(){
+  const box=$('ev');if(!S||!S.evq||!S.evq.length||view.screen==='title'||view.screen==='start'){box.classList.remove('show');return}
+  const e=evById(S.evq[0]);if(!e){S.evq.shift();return showEv()}
+  const src=IMG(e.img),fb=IMG(e.fallback||'b_jimusho1.jpg');
+  let h='<img class="eimg'+(e.plain?' plain':'')+'" src="'+src+'" onerror="this.onerror=null;this.src=\''+fb+'\'" alt=""><div class="etitle">回想 '+esc(nengo())+' 「'+esc(e.title)+'」</div><div class="ebox">';
+  e.lines().forEach(([w,t])=>{h+=evLine(w,t)});
+  if(S.evRes&&S.evRes.id===e.id){h+='<div class="eres">▶ '+esc(S.evRes.t)+':'+esc(S.evRes.r)+'</div><div class="row"><button class="main" onclick="evNext()">つづける</button></div>'}
+  else{h+='<div class="row">'+e.ch().map((c,i)=>'<button '+(c.ok&&!c.ok()?'disabled ':'')+'onclick="evChoose('+i+')">'+esc(c.t)+'</button>').join('')+'</div>'}
+  box.innerHTML=h+'</div>';box.classList.add('show');
+}
+
+
+// ===== v18:顔の絵(サンプル1〜5と山守の顔の使い分け)=====
+const MOOD_IMG={'山守義雄':{naki:'c_yamamori_yoshio_naki.jpg',ikari:'c_yamamori_yoshio_ikari.jpg',shinmyo:'c_yamamori_yoshio_shinmyo.jpg',niyari:'c_yamamori_yoshio_niyari.jpg'}};
+function faceSrc(name,mood){const M=MOOD_IMG[name];if(mood&&M&&M[mood])return IMG(M[mood]);return CHARA_IMG[name]?IMG(CHARA_IMG[name]):null}
+function silN(n){return '<svg class="fbox" width="'+n+'" height="'+n+'" viewBox="0 0 56 56"><rect width="56" height="56" fill="#3a2e22"/><circle cx="28" cy="21" r="10" fill="#0d0a07"/><path d="M7 56c2-14 10-20 21-20s19 6 21 20z" fill="#0d0a07"/></svg>'}
+function faceBox(name,size,mood){const s=faceSrc(name,mood);return s?'<img class="fbox" src="'+s+'" width="'+size+'" height="'+size+'" style="width:'+size+'px;height:'+size+'px" alt="">':silN(size)}
+function bossOf(g){return Object.values(S.people).find(p=>p.gang===g&&/組長|会長/.test(p.rank||'')&&p.st!=='死亡'&&p.st!=='堅気')}
+// 山守の呼び出し・ひとこと(顔を大きく)
+function yamaCall(mood,say,body){return '<div class="ycall">'+faceBox('山守義雄',170,mood).replace(/style="[^"]*"/,'')+'<div style="flex:1;min-width:0"><div class="ysay"><b>山守義雄</b>「'+esc(say)+'」</div>'+(body||'')+'</div></div>'}
+const YAMA_REACT={ok:['ようやってくれた。あんたは、ほんまに頼りになるのう。','ほうか、ほうか。わしの目に狂いはなかったわい。'],ng:['なんしよるんなら!わしの顔に泥を塗る気か!','あんたにゃ、がっかりしたで。よう覚えとけよ。']};
+
+
+// ===== v19:地図のシマの印を名札にする =====
+function tagMk(x,y,cls,col,name,sub,ic,fn){
+  const d=document.createElement('div');d.className='mk tagmk '+cls;d.style.left=x+'%';d.style.top=y+'%';d.style.setProperty('--c',col);
+  d.style.transform=x<10?'translate(-8%,-100%)':x>88?'translate(-92%,-100%)':'translate(-50%,-100%)';
+  d.innerHTML='<div class="tag"><div class="bar"></div><div class="tx"><b>'+esc(name)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div>'+(ic?'<div class="ic">'+esc(ic)+'</div>':'')+'</div><div class="pin"></div><div class="pt"></div>';
+  d.onclick=fn;$('layer').appendChild(d);return d;
+}
+function shimaTagInfo(d,on){
+  const s=S.shima[d.id],o=s.owner,me=P(),mine=o===me;
+  if(!on)return {cls:'off',col:'#555',sub:'(まだ行けない)',ic:''};
+  let sub=o?gname(o)+(mine?'(自分)':''):'だれのシマでもない',ic='';
+  if(o===me)ic='👤'+posted(d.id).length;
+  else if(o&&o!=='gq')ic=(S.weak&&S.weak[d.id]>=S.turn)?'手薄':'👤?';
+  const dg=dangerOn(),od=S.d&&dActive()&&S.d.order;
+  const danger=!!(o&&!mine&&((dg&&dg.by===o)||(od&&od.type==='take'&&od.target===d.id)));
+  return {cls:(mine?'mine':'')+(danger?' danger':'')+(o?'':' free'),col:o?(mine?'#e8c27a':gcolor(o)):'#777',sub,ic};
+}
+
+// ===== 画面 =====
+let view={screen:'town',town:'kure'};
+const $=id=>document.getElementById(id);
+function homeTown(){return S&&S.town==='hiro'&&townOn('hiro')?'hiro':'kure'}
+function go(v){if(v&&v.screen==='zentai')v={screen:'town',town:homeTown()};view=v;closePanel();render()}
+function closePanel(){$('panel').classList.remove('show');$('panel').innerHTML=''}
+function openPanel(html,noClose){const p=$('panel');p.innerHTML=(noClose?'':'<button class="closebtn" onclick="closePanel()">とじる</button>')+html;p.classList.add('show')}
+function gangTag(o){return '<span class="tag" style="background:'+gcolor(o)+'">'+esc(gname(o))+'</span>'}
+function spot(r,label,color,fn){
+  const d=document.createElement('div');d.className='spot';
+  d.style.left=r[0]+'%';d.style.top=r[1]+'%';d.style.width=(r[2]-r[0])+'%';d.style.height=(r[3]-r[1])+'%';
+  d.innerHTML='<span class="lab" style="border-left-color:'+(color||'#888')+'">'+esc(label)+'</span>';
+  d.onclick=fn;$('layer').appendChild(d);return d;
+}
+function marker(x,y,label,color,fn,lock){
+  const d=document.createElement('div');d.className='mk'+(lock?' lock':'');d.style.left=x+'%';d.style.top=y+'%';
+  d.innerHTML='<div class="dot" style="background:'+color+'"></div><div class="nm">'+esc(label)+'</div>';
+  d.onclick=fn;$('layer').appendChild(d);return d;
+}
+function setBg(name,title){const bg=$('bg');bg.style.transform='';bg.src=IMG(name);$('title').textContent=title}
+function zoomTo(x,y,sc){const bg=$('bg');bg.style.transformOrigin=x+'% '+y+'%';bg.style.transform='scale('+(sc||2.6)+')'}
+function bgang(b){if(b.gang!=='*')return b.gang;if(S.town==='kure')return P();return S.gangs.hirono?'hirono':'yamamori'}
+
+function render(){renderMain();postRender()}
+function postRender(){
+  if(!S||view.screen==='title'||view.screen==='start'){$('ev').classList.remove('show');return}
+  if(dangerOn()&&!S.gameover){const b=document.createElement('button');b.className='dangerbtn'+(view.screen==='town'?' br':'');b.textContent='⚠ 危ない気配('+dangerWho(dangerOn())+')';b.onclick=()=>{view.dMsg=null;dangerPanel()};$('layer').appendChild(b)}
+  showEv();
+  if(S.d&&S.d.react&&!(S.evq&&S.evq.length)&&!S.gameover){const r=S.d.react;S.d.react=null;openPanel('<h3>山守の顔色</h3>'+yamaCall(r.mood,r.text,'<div class="dim" style="color:#b9ab90">('+esc(r.why)+')</div>'))}
+}
+function renderMain(){
+  if(view.screen==='title'){renderTitle();return}
+  $('top').style.display='none';
+  if(view.screen==='start'){renderStart();return}
+  $('title').style.display='';
+  $('bar').style.visibility='';
+  $('date').textContent=nengo();$('money').textContent=yen(S.money);
+  $('kan').textContent=kanOf(P());
+  $('teban').innerHTML='手番 <b style="letter-spacing:.1em">'+'●'.repeat(Math.max(0,S.teban))+'<span style="color:#5a4a36">'+'●'.repeat(Math.max(0,tebanMax()-S.teban))+'</span></b>';
+  $('mems').textContent=alive().length+'人';$('nshima').textContent=ownedBy(P()).length;
+  $('bGumi').textContent=S.gurentai?'仲間':'組';
+  $('layer').innerHTML='';
+  if(view.screen==='zentai')view={screen:'town',town:homeTown()};
+  const v=view;
+  $('back').style.display=v.screen==='town'?'none':'';
+  const outdoor=v.screen==='town'||(v.screen==='shima'&&SHOPS[v.id]);
+  $('bg').classList.toggle('yoru',isYoru()&&!!outdoor);
+  // 上の帯の町ボタン:今いる町と反対の町へ
+  const cur=v.screen==='town'?v.town:(v.screen==='shima'?def(v.id).town:'kure');
+  $('bZentai').textContent=cur==='kure'?'広島へ':'呉へ';
+  if(false){
+    setBg('zentai.jpg','広島・呉 全体図');
+    if(townOn('hiro'))spot([2,0,40,42],'広島 '+countTxt('hiro'),'#e08e0b',()=>go({screen:'town',town:'hiro'}));
+    else spot([2,0,40,42],'広島(まだ行けない)','#555',()=>openPanel('<h3>広島</h3><div>広島の話は、あとの版で加わる。今は呉で生き抜け。</div>'));
+    spot([60,45,100,92],'呉 '+countTxt('kure'),'#c0392b',()=>go({screen:'town',town:'kure'}));
+    if(S.gameover){finishKan();endPanel()}
+  }else if(v.screen==='town'){
+    const k=v.town==='kure';
+    const on=townOn(v.town);
+    setBg(k?'kure.jpg':'hiro.jpg',(k?'呉':'広島')+(on?' '+countTxt(v.town):'(まだ行けない)'));
+    SHIMA_DEF.filter(d=>d.town===v.town).forEach(d=>{
+      const o=S.shima[d.id].owner;
+      const I=shimaTagInfo(d,on);
+      if(!on){tagMk(d.x,d.y,I.cls,I.col,d.name,I.sub,'',()=>openPanel('<h3>広島</h3><div>広島の話は、あとの版で加わる。今は呉で生き抜け。</div><div class="row"><button onclick="go({screen:\'town\',town:\'kure\'})">呉へもどる</button></div>'));return}
+      tagMk(d.x,d.y,I.cls,I.col,d.name,I.sub,I.ic,()=>go({screen:'shima',id:d.id})); // v19:名札
+    });
+    if(S.gameover){finishKan();endPanel()}
+    if(k)tagMk(56,28,'ura','#8a5a2a','裏通り(箱庭)へ','歩いて見る','',()=>go({screen:'hako'}));
+    if(on){yoruBtn();const yb=$('layer').querySelector('.yorubtn');if(yb)yb.classList.add('br')} // v19:名札とかさならないよう右下へ
+  }else if(v.screen==='shima'){
+    const d=def(v.id);
+    if(d.img)setBg(d.img,d.name);else{setBg(d.town==='kure'?'kure.jpg':'hiro.jpg',d.name);zoomTo(d.x,d.y)}
+    if(SHOPS[d.id]&&townOn(d.town)){
+      $('bg').classList.toggle('yoru',isYoru());
+      SHOPS[d.id].forEach(sh=>{
+        const gid=d.id+':'+sh.id, open=shopOpen(sh.kind), lit=open&&netaAt(gid);
+        const el=spot(sh.r,sh.name+(open?'':'(閉)'),open?'#c9b38a':'#555',()=>go({screen:'shop',gid}));
+        if(!open)el.classList.add('closed');if(lit)el.classList.add('lit');
+      });
+      if(d.id==='k_nakadori')spot([2,40,16,56],'裏通り(箱庭)へ','#222',()=>go({screen:'hako'}));
+      yoruBtn();
+      const b=document.createElement('button');b.className='yoji';b.textContent='シマの用事('+gname(S.shima[d.id].owner)+')';b.onclick=()=>shimaPanel(d);$('layer').appendChild(b);
+      if(v.panel)shimaPanel(d);
+    }else shimaPanel(d);
+  }else if(v.screen==='shop'){
+    const x=shopByGid(v.gid);if(!x){go({screen:'town',town:homeTown()});return}
+    setBg(KIND_IMG[x.sh.kind]||'b_izakaya.jpg',def(x.sid).name+'・'+x.sh.name+(isYoru()?'(夜)':'(昼)'));
+    shopPanel(x);
+  }else if(v.screen==='hako'){
+    setBg('hakoniwa.jpg','呉・中通りの裏通り');yoruBtn();
+    BLD.forEach(b=>{
+      const g=b.gang?bgang(b):null;
+      const lab=g?(g===P()?gname(g)+'(自分の組)':gname(g)+(b.id==='ryotei'?'の料亭':'の事務所')):b.name;
+      const el=spot(b.r,lab+(URA_SHOPS.includes(b.id)&&!shopOpen(b.kind==='mise'?b.id:b.kind)?'(閉)':''),g?gcolor(g):'#c9b38a',()=>go({screen:'bld',id:b.id}));
+      if(URA_SHOPS.includes(b.id)){const k=b.kind==='mise'?b.id:b.kind;if(!shopOpen(k))el.classList.add('closed');else if(netaAt('ura:'+b.id))el.classList.add('lit')}
+    });
+  }else if(v.screen==='hako'&&false){
+  }else if(v.screen==='bld'){
+    const b=BLD.find(x=>x.id===v.id);const g=b.gang?bgang(b):null;
+    if(g&&g===P()){go({screen:'gumi'});return}
+    setBg(b.img,g?gname(g)+(b.id==='ryotei'?' 本部(料亭)':' 事務所'):b.name);
+    if(URA_SHOPS.includes(b.id)&&!view.entered){view.entered=true;const k=b.kind==='mise'?b.id:b.kind;if(shopOpen(k)){const m=takeNeta('ura:'+b.id);if(m){view.netaMsg=m;view.netaGid='ura:'+b.id}}}
+    bldPanel(b,g);
+  }else if(v.screen==='gumi'){
+    setBg(officeImg(),gname(P())+(S.gurentai?' のたまり場':' 事務所'));gumiPanel();
+  }else if(v.screen==='book'){
+    setBg(S.town==='kure'?'kure_mono.jpg':'kure_mono.jpg','人物帳');bookPanel(v.g);
+  }
+}
+function countTxt(t){const n=SHIMA_DEF.filter(d=>d.town===t&&S.shima[d.id].owner===P()).length;return '('+gname(P())+' '+n+')'}
+
+function shimaPanel(d){
+  const s=S.shima[d.id],o=s.owner,me=P();
+  let h='<h3>'+esc(d.name)+(d.id==='h_keirin'&&!keirinOpen()?'(予定地)':'')+' '+gangTag(o)+'</h3><div>'+esc(d.id==='h_keirin'&&!keirinOpen()?'競輪場は昭和27年12月にできる。それまでは上がりがない。':d.note)+'</div>';
+  if(o==='gq'){h+='<div>占領軍の敷地。組は手を出せない。</div>';openPanel(h);return}
+  h+='<table><tr><th>月の上がり</th><td>'+yen(income(d.id))+'</td><th>守り</th><td>'+defense(d.id)+'</td><th>警察の目</th><td>'+'●'.repeat(d.heat)+'</td></tr></table>';
+  if(o===me){
+    h+='<div>みかじめ料:'+['','ふつう','高め','とても高い'][s.mk]+'(高いほど上がりが増え、警察の目がきつくなる)</div>';
+    h+='<div class="row"><button '+tb()+'onclick="setMk(\''+d.id+'\',-1)">みかじめを下げる(手番1)</button><button '+tb()+'onclick="setMk(\''+d.id+'\',1)">みかじめを上げる(手番1)</button><button '+(S.teban<=0||s.guard===S.turn?'disabled ':'')+'onclick="guardShima(\''+d.id+'\')">'+(s.guard===S.turn?'守りを固めている(この旬)':'守りを固める(この旬だけ守り1.4倍・手番1)')+'</button></div>';
+    h+='<div style="margin-top:6px">置いている組員:'+(posted(d.id).map(m=>esc(m.name)).join('、')||'なし')+'</div>';
+    h+='<div class="row">'+free().filter(m=>m.post!==d.id).map(m=>'<button onclick="postTo(\''+m.id+'\',\''+d.id+'\')">'+esc(m.name)+'を置く</button>').join('')+'</div>';
+  }else{
+    if(o&&S.gangs[o]){const ps=peopleOf(o);if(ps.length)h+='<div>'+esc(gname(o))+'の顔ぶれ:'+ps.slice(0,6).map(p=>esc(p.name)+'('+p.rank+')').join('、')+(ps.length>6?' ほか':'')+'</div>'}
+    if(nanOn()&&o&&famGang(o)){h+='<div style="color:#e8a060">山守組の身内のシマ。内輪では争わない。</div>';openPanel(h);return}
+    if(o&&o===S.parent&&parentOK())h+='<div style="color:#e8a060">親の組のシマ。殴りこむと親の組と手を切ることになる。</div>';
+    h+='<div style="margin-top:6px">殴りこみに出す者を選ぶ(腕の合計が守りより強いほど勝ちやすい):</div><div>';
+    h+=free().map(m=>'<label class="mem"><input type="checkbox" value="'+m.id+'" class="atk"> '+esc(m.name)+'(腕'+m.ude+(m.traits&&m.traits.includes('oku')?'・臆病':'')+')</label>').join('')||'動ける者がいない。';
+    h+='</div><div class="row"><button class="main" '+tb()+'onclick="doAttack(\''+d.id+'\')">殴りこむ(手番1)</button></div>';
+  }
+  openPanel(h);
+}
+function setMk(id,dv){const s=S.shima[id];const n=Math.max(1,Math.min(3,s.mk+dv));if(n===s.mk||!useTeban())return;s.mk=n;save();if(!AUTO)render()}
+function guardShima(id){const s=S.shima[id];if(!s||s.owner!==P()||s.guard===S.turn||!useTeban())return;s.guard=S.turn;addLog(def(id).name+'の守りを固めた(この旬だけ)。');if(nanOn())nanOnGuard();save();if(!AUTO)render()}
+function postTo(mid,id){const m=findMember(mid);if(m){m.post=id;m.job='mochiba';save();render()}}
+function doAttack(id){const ids=[...document.querySelectorAll('.atk:checked')].map(e=>e.value);const msg=attack(id,ids);render();openPanel('<h3>結果</h3>'+esc(msg)+'<div class="row"><button onclick="render()">シマを見る</button></div>')}
+
+function bldPanel(b,g){
+  const nk=S.shima.k_nakadori.owner;
+  let h='<h3>'+esc(g?gname(g):b.name)+'</h3>';
+  if(g){
+    const G=S.gangs[g];
+    h+='<div>'+(G?'勢い:'+gangPow(g)+'、シマ:'+ownedBy(g).length+'。':'(今はこの組はない)')+(g===S.parent&&parentOK()?' 親の組(上納金 月'+yen(tribute())+')。':'')+'</div>';
+    const ps=peopleOf(g);if(ps.length)h+='<div>顔ぶれ:'+ps.map(p=>esc(p.name)+'('+p.rank+')').join('、')+'</div>';
+  }
+  if(b.mk){h+='<div>みかじめ料 月'+yen(b.mk)+' → '+(nk?esc(gname(nk)):'だれも取っていない')+'(中通りを持つ組に入る)</div>'}
+  if(b.kind==='bakuchi'&&shopOpen('bakuchi')){
+    const done=S.bakuchiMonth===S.turn;
+    h+='<div>旅館の主人と話がついている。賭場を開けば大きく稼げるが、警察の目がきつくなる。</div><div class="row"><button class="main" '+(done||S.teban<=0?'disabled':'')+' onclick="openBakuchi()">この旬、賭場を開く(手番1)</button></div>';
+  }
+  if(b.kind==='tokoya'&&shopOpen('tokoya')){h+='<div>町のうわさが集まる。</div><div class="row"><button '+tb()+'onclick="rumor()">うわさを聞く(200円・手番1)</button></div>'}
+  if(URA_SHOPS.includes(b.id))h+=shopExtras('ura:'+b.id,b.kind==='mise'?b.id:b.kind,'kure');
+  if(b.kind==='tekkuzu'){h+='<div>旧工廠から流れたくず鉄を買い取る店。旧工廠を持っていれば、毎月の上がりに1,500円が上乗せされる(今:'+(S.shima.k_kosho.owner===P()?'上乗せあり':'なし')+')。</div>'}
+  openPanel(h);
+}
+function openBakuchi(){
+  if(!shopOpen('bakuchi')||S.bakuchiMonth===S.turn||!useTeban())return;
+  S.bakuchiMonth=S.turn;
+  let msg;
+  if(rnd()<0.12){const fine=ri(3000,6000);S.money-=fine;msg='賭場に警察の手入れ。罰金 '+yen(fine)+'。'}
+  else{const g=ri(2000,8000);S.money+=g;msg='賭場のてら銭 '+yen(g)+'。'}
+  addLog(msg);save();render();
+}
+function rumor(){if(S.money<200||!useTeban())return;S.money-=200;const t=mapGangs().map(g=>gname(g)+':勢い'+gangPow(g)+'、シマ'+ownedBy(g).length).join(' / ');addLog('床屋のうわさ:'+t);save();render()}
+
+function tb(){return S.teban>0?'':'disabled '}
+function traitTxt(m){return m.traits&&m.traits.length?m.traits.map(t=>TRAIT[t]).join('・'):'-'}
+function gumiPanel(){
+  const ms=alive().slice().sort((a,b)=>(b.boss?1:0)-(a.boss?1:0)||rankOrder(a.rank)-rankOrder(b.rank)||b.ude-a.ude);
+  let h='<h3>'+esc(gname(P()))+'('+(S.gurentai?'仲間':'序列')+') <span style="font-size:15px;font-weight:normal">貫禄 <b style="color:#e8c27a">'+kanOf(P())+'</b> <button style="min-height:28px;padding:2px 8px" onclick="showKan()">番付を見る</button></span></h3>';
+  h+=dPanel()+nanPanel();
+  if(chal())h+='<div style="color:#e8c27a">挑戦中:'+esc(chal().desc)+'</div>';
+  if(S.gurentai)h+='<div style="color:#e8a060">愚連隊:シマを'+NANORU_SHIMA+'つ取れば「組」を名乗れる(今 '+ownedBy(P()).length+')。名乗るまでは手打ちや兄弟盃ができない。</div>';
+  if(S.parent)h+='<div>親の組:'+esc(gname(S.parent))+(parentOK()?'(上納金 '+(dActive()?'稼ぎの半分・先月 '+yen(tribute()):'月'+yen(tribute()))+'、関係 '+S.parentRel+'、攻められたとき守りが上がる)':'(縁が切れた)')+'</div>';
+  // 事務所・車・つけ届け
+  const o=S.office||0,c=S.car||0,ex=monthlyCosts();
+  h+='<div style="margin-top:4px">';
+  if(!S.gurentai){h+='事務所:<b>'+OFFICE[o].name+'</b>(組員 '+cap()+'人まで'+(OFFICE[o].guard?'、守り+'+OFFICE[o].guard:'')+')';}
+  h+=' 車:<b>'+CAR[c].name+'</b>'+(CAR[c].atk?'(殴りこみの強さ+'+Math.round(CAR[c].atk*100)+'%)':'')+'</div>';
+  h+='<div class="row">';
+  if(!S.gurentai&&o+1<OFFICE.length){const n=OFFICE[o+1];h+='<button '+(S.money<n.cost?'disabled':'')+' onclick="if(buyOffice())render()">'+n.name+'に建て替える('+yen(n.cost)+')</button>'}
+  if(c+1<CAR.length){const n=CAR[c+1];h+='<button '+(S.money<n.cost?'disabled':'')+' onclick="if(buyCar())render()">'+n.name+'を買う('+yen(n.cost)+')</button>'}
+  if(parentOK())h+='<button '+(iwaiDone()||S.money<IWAI||S.teban<=0?'disabled':'')+' onclick="if(doIwai())render()">親の組に祝い金('+yen(IWAI)+'、月1回・手番1)</button>';
+  h+='</div><div class="row" style="align-items:center">警察へのつけ届け(月):'+TSUKE.map((v,i)=>'<button style="'+((S.tsuke||0)===i?'background:#7a1f16':'')+'" onclick="setTsuke('+i+');render()">'+(v?yen(v):'なし')+'</button>').join('')+'</div>';
+  if(S.y>=1964&&S.tsuke)h+='<div style="color:#e8a060;font-size:13px">頂上作戦の時代。つけ届けの効き目は半分で、ばれると幹部が挙げられることがある。</div>';
+  h+='<div style="font-size:13px;color:#b9ab90">毎月の出費:食いぶち '+yen(alive().length*(S.gurentai?200:600))+(ex.giri?'、つきあい(冠婚葬祭・義理かけ) '+yen(ex.giri):'')+(ex.office?'、事務所の維持 '+yen(ex.office):'')+(ex.car?'、車の維持 '+yen(ex.car):'')+(ex.tsuke?'、つけ届け '+yen(ex.tsuke):'')+(ex.sashi?'、差し入れ '+yen(ex.sashi):'')+(parentOK()?'、上納金 '+yen(tribute()):'')+'</div>';
+  alive().filter(m=>m.naitsuKnown&&m.naitsu).forEach(m=>{h+='<div style="color:#e07060">'+esc(m.name)+'が'+esc(gname(m.naitsu))+'に通じとる。<button style="min-height:28px;padding:2px 8px" onclick="naitsuDo(\''+m.id+'\',\'hamon\')">破門する</button><button style="min-height:28px;padding:2px 8px" onclick="naitsuDo(\''+m.id+'\',\'yurusu\')">許す(忠義+15)</button></div>'});
+  h+=ledgerHtml();
+  h+='<table class="gumi"><tr><th>序列</th><th>名前</th><th>腕</th><th>度胸</th><th>才覚</th><th>忠義</th><th>年</th><th>性格</th><th>状態</th><th>仕事</th><th>持ち場</th></tr>';
+  ms.forEach((m,i)=>{
+    let st=m.st+(m.heal?'(あと'+m.heal+'か月)':'');
+    if(m.st==='服役')st+=' <label style="white-space:nowrap"><input type="checkbox" '+(m.sashi?'checked':'')+' onchange="setSashi(\''+m.id+'\',this.checked);render()">差し入れ</label>';
+    if(m.st==='けが')st+=m.mimai?' (見舞い済み)':' <button style="min-height:28px;padding:2px 8px" '+(S.money<MIMAI||S.teban<=0?'disabled':'')+' onclick="if(doMimai(\''+m.id+'\'))render()">見舞い(手番1)</button>';
+    const job=m.boss?'-':'<select style="font:inherit;font-size:14px" onchange="setJob(\''+m.id+'\',this.value);render()">'+Object.keys(JOBS).map(k=>'<option value="'+k+'"'+(jobOf(m)===k?' selected':'')+'>'+JOBS[k]+'</option>').join('')+'</select>';
+    h+='<tr><td>'+(i+1)+' '+m.rank+'</td><td>'+(m.named?'<b>'+esc(m.name)+'</b>':esc(m.name))+'</td><td>'+m.ude+'</td><td>'+(m.dokyo||'-')+'</td><td>'+(m.saikaku||'-')+'</td><td>'+m.chu+'</td><td>'+(m.age||'-')+'</td><td>'+traitTxt(m)+'</td><td>'+st+'</td><td>'+job+'</td><td>'+(jobOf(m)==='mochiba'&&m.post&&def(m.post)?esc(def(m.post).name):'-')+'</td></tr>'});
+  h+='</table><div style="font-size:13px;color:#b9ab90">仕事:持ち場=シマを守る/シノギ=稼ぐ(腕×5+才覚×12円)が守らない・才覚が伸びる/修業=腕が伸びる(25歳までよく伸び、45歳から衰える)/休み=けがが早く治り忠義が上がる。差し入れ月'+yen(SASHI)+'、見舞い'+yen(MIMAI)+'。</div>';
+  {const cs=alive().filter(m=>!m.boss&&!m.self&&m.sakaYear!==S.y);if(cs.length&&!S.gurentai)h+='<div class="row" style="align-items:center">盃をかわす <select id="sakaSel" style="font:inherit;font-size:14px">'+cs.map(m=>'<option value="'+m.id+'">'+esc(m.name)+'(忠義'+m.chu+')</option>').join('')+'</select><button '+(S.teban<=0||S.money<1000?'disabled ':'')+'onclick="sakaKawasu(document.getElementById(\'sakaSel\').value)">盃をかわす(忠義+15・酒代1,000円・手番1・1年に1回)</button></div>'}
+  h+='<div class="row"><button '+(alive().length>=cap()||S.teban<=0?'disabled':'')+' onclick="if(recruit())render()">'+(S.gurentai?'仲間を集める':'若い衆を入れる')+'(3,000円・手番1)'+(alive().length>=cap()?' 満員':'')+'</button><button onclick="showBook()">人物帳</button><button onclick="showNenpyo()">年表</button><button onclick="showLogAll()">これまでの出来事</button></div>';
+  openPanel(h);
+}
+function showBook(g){go({screen:'book',g:g||P()})}
+function bookPanel(g){
+  const list=[P()].concat(aiGangs()).concat(['町']);
+  const dead=Object.values(S.people).filter(p=>!p.npc&&(p.st==='死亡'||p.st==='堅気'));
+  let h='<h3>人物帳</h3><div class="row">';
+  list.forEach(k=>{h+='<button style="'+(k===g?'background:#7a1f16;':'')+'border-left:5px solid '+gcolor(k)+'" onclick="showBook(\''+k+'\')">'+esc(gname(k))+'</button>'});
+  h+='<button style="'+(g==='死'?'background:#7a1f16':'')+'" onclick="showBook(\'死\')">世を去った者・足を洗った者('+dead.length+')</button></div>';
+  let ps;
+  if(g==='死')ps=dead;
+  else if(g==='町')ps=Object.values(S.people).filter(p=>p.npc);
+  else if(g===P())ps=alive().filter(m=>m.named);
+  else ps=peopleOf(g);
+  ps=ps.slice().sort((a,b)=>rankOrder(a.rank)-rankOrder(b.rank)||a.film-b.film);
+  if(g!=='町'&&g!=='死'&&S.gangs[g])h+='<div>勢い:'+gangPow(g)+'、シマ:'+ownedBy(g).length+(GANG_DEF[g]?'。'+esc(GANG_DEF[g].desc):'')+'</div>';
+  if(!ps.length)h+='<div>まだだれもいない。</div>';
+  else{
+    h+='<div class="bgrid">';
+    ps.forEach(p=>{h+='<div class="bcard">'+faceBox(p.name,84)+'<div style="min-width:0"><b style="font-size:15px">'+esc(p.name)+'</b><div style="color:#b9ab90">'+(g==='死'?esc(gname(p.gang))+'・':'')+(g==='町'?esc(p.role||'町の人'):esc(p.rank||''))+'</div>'+
+      (g==='町'?'':'<div>腕 <b style="color:#e8c27a">'+p.ude+'</b> 忠義 <b style="color:#e8c27a">'+p.chu+'</b></div><div style="color:#b9ab90">'+(traitTxt(p)||'')+'</div><div>'+p.st+(p.heal?'(あと'+p.heal+'か月)':'')+'</div>')+
+      '<div style="font-size:12px">'+(S.met&&S.met[p.name]?'●会うたことがある ':'')+(p.film?'『'+FILM_NAMES[p.film]+'』':'')+'</div></div></div>'});
+    h+='</div>';
+  }
+  h+='<div style="margin-top:6px;font-size:13px;color:#b9ab90">登場人物は映画5作の役名。性格はゲーム用の解釈。死ぬ・捕まる・寝返るはゲームの中の出来事で決まる。</div>';
+  openPanel(h);
+}
+function showLogAll(){openPanel('<h3>これまでの出来事</h3>'+S.log.map(t=>'<div>'+esc(t)+'</div>').join(''))}
+
+
+
+
+// ===== v15:新人の候補(相撲のスカウトと同じ)=====
+const CAND_TYPES=[
+ {k:'fukuin',name:'復員兵',kinds:['izakaya'],age:[22,32],ude:[50,75],dokyo:[50,80],saikaku:[20,50],chu:[50,70]},
+ {k:'shonen',name:'身寄りのない少年',kinds:['izakaya'],only:['k_yamiichi','h_ekimae','h_yakeato'],age:[15,18],ude:[20,40],dokyo:[30,60],saikaku:[50,80],chu:[60,80]},
+ {k:'koin',name:'工員・荷役',kinds:['tekkuzu'],age:[20,35],ude:[55,80],dokyo:[35,65],saikaku:[20,45],chu:[45,70]},
+ {k:'demodori',name:'刑務所帰り',kinds:['bakuchi'],age:[25,40],ude:[50,75],dokyo:[60,90],saikaku:[30,60],chu:[20,45]},
+];
+function makeCands(){
+  if(!S.cands)S.cands={};
+  Object.keys(S.cands).forEach(k=>{if(S.cands[k].until<S.turn)delete S.cands[k]});
+  towns().forEach(t=>{const n=rnd()<0.45?1:rnd()<0.3?2:0;
+    for(let i=0;i<n;i++){const T=pick(CAND_TYPES);let shops=allShops().filter(x=>x.town===t&&T.kinds.includes(x.sh.kind));
+      if(T.only)shops=shops.filter(x=>T.only.includes(x.sid));else if(T.k==='fukuin')shops=shops.filter(x=>!['k_yamiichi','h_ekimae','h_yakeato'].includes(x.sid));
+      if(!shops.length)continue;const x=pick(shops);if(S.cands[x.gid])continue;
+      const r=a=>ri(a[0],a[1]);
+      S.cands[x.gid]={name:pick(SEI)+' '+pick(MEI),type:T.name,age:r(T.age),ude:r(T.ude),dokyo:r(T.dokyo),saikaku:r(T.saikaku),chu:r(T.chu),seen:0,until:S.turn+3};}
+  });
+}
+function candAt(gid){const c=S.cands&&S.cands[gid];return c&&c.until>=S.turn?c:null}
+function candCost(c){return Math.round((1000+(c.ude+c.dokyo+c.saikaku-120)*15)/100)*100}
+function candTalk(gid){const c=candAt(gid);if(!c||!useTeban())return null;c.seen++;const m=c.name+'と話した('+c.type+'・'+c.age+'歳)。'+(c.seen>=2?'腕'+c.ude+'・度胸'+c.dokyo+'・才覚'+c.saikaku+'と分かった。':'');addLog(m);save();return m}
+function candChance(c){return Math.max(0.2,Math.min(0.9,0.5+kanOf(P())/400+(c.type==='刑務所帰り'?0.1:0)))}
+function candHire(gid){
+  const c=candAt(gid);if(!c)return null;const cost=Math.max(1000,candCost(c));
+  if(S.money<cost||alive().length>=cap()||!useTeban())return null;S.money-=cost;let msg;
+  if(rnd()<candChance(c)){const m=newMember(S.gurentai?'仲間':'若い衆');Object.assign(m,{name:c.name,ude:c.ude,dokyo:c.dokyo,saikaku:c.saikaku,chu:c.chu,age:c.age,teg:0,from:c.type});S.members.push(m);delete S.cands[gid];msg=c.name+'('+c.type+')が盃を受けた(支度金 '+yen(cost)+')。'}
+  else{c.until=Math.min(c.until,S.turn);msg=c.name+'に断られた(支度金 '+yen(cost)+'はむだになった)。'}
+  addLog(msg);save();return msg;
+}
+// ===== v15:年をとる・自分の組の盃事・内通・持ち逃げ =====
+function yearPass(){roster().concat(Object.values(S.people).filter(p=>!p.npc)).forEach(m=>{ensureStats(m);m.age++;
+  if(!m.named&&!m.boss&&m.age>=60&&S.members.includes(m)&&m.st!=='死亡'&&m.st!=='破門'){m.st='堅気';m.post=null;addLog(m.name+'が年で足を洗った。')}})}
+function mySakazuki(){
+  if(S.gurentai)return;
+  const L=alive().filter(m=>!m.boss&&!m.self&&m.st!=='服役').sort((a,b)=>(b.teg||0)-(a.teg||0)||b.ude-a.ude);
+  if(L.length<2)return;
+  const nK=Math.min(3,Math.floor(L.length/3));const ch=[];
+  L.forEach((m,i)=>{const nr=i===0?'若頭':i<=nK?'幹部':'若い衆';const old=m.rank;if(old===nr)return;
+    const up=rankOrder(nr)<rankOrder(old);m.rank=nr;m.chu=Math.max(0,Math.min(100,m.chu+(up?5:-5)));ch.push(m.name+(up?'↑':'↓')+nr)});
+  if(ch.length)addLog('盃事で序列を見直した:'+ch.slice(0,4).join('、')+(ch.length>4?' ほか':'')+'。');
+}
+function betrayal(){
+  const town=S.town;const G=mapGangs().filter(g=>GANG_DEF[g].town===town&&g!==S.parent);
+  alive().filter(m=>!m.boss&&!m.self&&m.st==='元気').forEach(m=>{
+    if(!m.naitsu&&m.chu<35&&G.length&&rnd()<0.04){m.naitsu=pick(G);
+      const shops=allShops().filter(x=>x.town===town);if(shops.length){if(!S.neta)S.neta={};const x=pick(shops);S.neta[x.gid]={type:'naitsu',who:m.id,until:S.turn+9}}}
+    if((m.saikaku||0)>=60&&m.chu<30&&rnd()<0.03){const amt=Math.min(Math.max(0,Math.round(S.money*0.3)),20000);S.money-=amt;
+      if(m.named){m.st='堅気';m.gang=null}else m.st='破門';m.post=null;addLog(m.name+'が組の金 '+yen(amt)+' を持って消えた。');addKan(P(),-2,m.name+'の持ち逃げ')}
+  });
+}
+function naitsuCount(g){return alive().filter(m=>m.naitsu===g&&m.st==='元気').length}
+function naitsuDo(id,k){const m=findMember(id);if(!m)return;if(k==='hamon'){if(m.named){m.gang=null;m.st='堅気'}else m.st='破門';m.post=null;addLog(m.name+'を破門した。')}else{m.naitsu=null;m.naitsuKnown=false;m.chu=Math.min(100,m.chu+15);addLog(m.name+'を許した。忠義が上がった。')}save();if(!AUTO)render()}
+function sakaKawasu(id){const m=findMember(id);if(!m||S.money<1000||m.sakaYear===S.y||!useTeban())return;S.money-=1000;m.sakaYear=S.y;m.chu=Math.min(100,m.chu+15);addLog(m.name+'と盃をかわした(酒代 1,000円)。');save();render()}
+
+// ===== v16:しのぎ =====
+// 金額・確率はすべて推定の仮の値。時期:闇物資は昭和24年まで(推定)、くず鉄は昭和27年まで(推定)、ヒロポンは昭和26年8月から取締法、
+// 荷役は昭和25年7月〜28年7月が朝鮮戦争の特需、競輪は昭和27年12月から、質屋は昭和25年5月の質屋営業法から許可制
+const SHOP_MK_NAME=['取らない','ふつう','上げる','しぼり取る'];
+function ym(){return S.y*12+S.m}
+function shopMkLv(gid){return (S.shopMk&&S.shopMk[gid])!=null?S.shopMk[gid]:1}
+function setShopMk(gid,lv){const x=shopByGid(gid);if(!x||S.shima[x.sid].owner!==P()||!useTeban())return;if(!S.shopMk)S.shopMk={};S.shopMk[gid]=Math.max(0,Math.min(3,lv));addLog(x.sh.name+'のみかじめを「'+SHOP_MK_NAME[S.shopMk[gid]]+'」にした。');save();if(!AUTO)render()}
+function buyShop(gid){const x=shopByGid(gid);if(!x||S.shima[x.sid].owner!==P()||(S.ownShop&&S.ownShop[gid])||S.money<10000||!useTeban())return;S.money-=10000;if(!S.ownShop)S.ownShop={};S.ownShop[gid]=true;addLog(x.sh.name+'を買い取って、組の店にした(10,000円)。');save();if(!AUTO)render()}
+function harass(gid){const x=shopByGid(gid);if(!x)return;const o=S.shima[x.sid].owner;if(!o||o===P()||o==='gq'||!useTeban())return;
+  if(!S.shopClosed)S.shopClosed={};S.shopClosed[gid]=S.turn+9;S.heatAdd=(S.heatAdd||0)+1;if(S.gangs[o]){if(!S.grudge)S.grudge={};S.grudge[o]=S.turn+3}
+  addLog(gname(o)+'のシマの'+x.sh.name+'にいやがらせをした。店はしばらく閉まる。'+gname(o)+'の恨みを買った。');save();if(!AUTO)render()}
+// しのぎの種類
+const SHINOGI={
+ kinyu:{name:'金融(貸しつけ)',shop:x=>x.sh.id==='shichi',stat:'saikaku'},
+ yami:{name:'闇物資の仕入れ',shop:x=>x.sh.id==='yatai'||x.sh.id==='soko',stat:'saikaku',until:1949*12+12},
+ kuzu:{name:'くず鉄の横流し',shop:x=>x.sh.id==='kuzu'||x.sh.id==='zaimoku'||x.sh.id==='tekkuzu',stat:'ude',until:1952*12+12},
+ hiropon:{name:'ヒロポンの密売',shop:x=>x.sh.id==='yatai'||x.sh.id==='nomiya'||x.sh.id==='minato'||x.sh.id==='barrack',stat:'saikaku'},
+ niyaku:{name:'荷役の仕切り',shop:x=>x.sh.id==='tsume',stat:'ude',from:1950*12+1},
+ kogyo:{name:'興行(楽団・芸人を呼ぶ)',shop:x=>x.sh.kind==='club',stat:'saikaku',from:1950*12+1},
+ yojinbo:{name:'用心棒の契約',shop:x=>x.sh.kind==='club'||x.sh.kind==='izakaya',stat:'ude'},
+};
+function shinogiAvail(k){const D=SHINOGI[k];return !(D.until&&ym()>D.until)&&!(D.from&&ym()<D.from)}
+function tanto(stat){return free().filter(m=>!m.boss).sort((a,b)=>(b[stat]||40)-(a[stat]||40))[0]}
+function ledger(k,v){if(!S.ledger)S.ledger={};S.ledger[k]=(S.ledger[k]||0)+v}
+function hiroponLaw(){return S.y>1951||(S.y===1951&&S.m>=8)}
+function tokuju(){const t=ym();return t>=1950*12+7&&t<=1953*12+7}
+function doShinogi(k,gid,amt){
+  const D=SHINOGI[k],x=shopByGid(gid);if(!D||!x||!shinogiAvail(k))return null;
+  const t=tanto(D.stat);if(!t)return '担当できる組員がおらん。';
+  if(amt&&S.money<amt)return null;
+  if(S.shopUsed&&S.shopUsed[gid]===S.turn)return 'この店では、この旬はもうしのぎをした。';
+  if((k==='niyaku'||k==='yojinbo')&&S.contracts&&S.contracts[k+':'+gid])return 'この店とは、もう契約しとる。';
+  if(!useTeban())return null;
+  if(!S.shopUsed)S.shopUsed={};S.shopUsed[gid]=S.turn;
+  if(planHas('shinogi')){S.money+=500;ledger('今月の方針',500)}
+  let msg;const sk=(t[D.stat]||40);
+  if(k==='kinyu'){S.money-=amt;if(!S.loans)S.loans=[];S.loans.push({amt,left:6,who:t.id,rate:0.05});msg=t.name+'に任せて '+yen(amt)+' を貸しつけた(6か月、月5%の利息・推定)。';if(ym()>=1950*12+6)S.heatAdd=(S.heatAdd||0)+1}
+  else if(k==='yami'){S.money-=amt;if(!S.goods)S.goods=[];S.goods.push({amt,at:S.turn+2,who:t.id});msg=t.name+'が闇物資を '+yen(amt)+' 分仕入れた(2旬後に売る)。'}
+  else if(k==='kuzu'){const v=Math.round(ri(1000,2500)*(S.shima.k_kosho.owner===P()?2:1)*(0.7+sk/150));S.money+=v;ledger('くず鉄',v);if(rnd()<0.1)S.heatAdd=(S.heatAdd||0)+2;msg=t.name+'がくず鉄を横流しして '+yen(v)+'。'}
+  else if(k==='hiropon'){
+    const v=Math.round(ri(3000,6000)*(hiroponLaw()?1.3:1)*(0.7+sk/150));S.money+=v;ledger('ヒロポン',v);msg=t.name+'がヒロポンをさばいて '+yen(v)+'。';
+    const caught=hiroponLaw()?0.25:0.05;
+    if(rnd()<caught*((t.dokyo||50)<35?1.4:1)){t.st='服役';t.heal=hiroponLaw()?ri(12,36):ri(2,6);t.post=null;S.heatAdd=(S.heatAdd||0)+(hiroponLaw()?6:2);msg+=' だが '+t.name+'が挙げられた('+t.heal+'か月)。'}
+    if(rnd()<0.1){t.chudoku=true;t.ude=Math.max(10,t.ude-10);t.chu=Math.max(0,t.chu-15);msg+=' '+t.name+'が中毒になった(腕と忠義が下がった)。'}
+    if(hiroponLaw())S.heatAdd=(S.heatAdd||0)+1}
+  else if(k==='niyaku'){if(!S.contracts)S.contracts={};S.contracts['niyaku:'+gid]={k:'niyaku',name:x.sh.name+'の荷役',left:6,who:t.id};msg=t.name+'が'+x.sh.name+'の荷役を仕切ることになった(6か月)。'}
+  else if(k==='kogyo'){S.money-=amt;if(!S.shows)S.shows=[];S.shows.push({amt,who:t.id,mon:1});msg=t.name+'が '+yen(amt)+' で楽団と芸人を呼んだ(来月、当たり外れが分かる)。'}
+  else if(k==='yojinbo'){if(!S.contracts)S.contracts={};S.contracts['yojinbo:'+gid]={k:'yojinbo',name:x.sh.name+'の用心棒',left:6,who:t.id};msg=t.name+'を'+x.sh.name+'の用心棒に置いた(6か月)。'}
+  addLog(msg);save();return msg;
+}
+function memberOk(id){const m=findMember(id);return m&&m.st==='元気'?m:null}
+// 旬ごと:闇物資を売る
+function shinogiJun(){
+  (S.goods||[]).filter(g=>g.at<=S.turn).forEach(g=>{const late=S.y>=1949?0.6:1;
+    if(rnd()<0.15){addLog('仕入れた闇物資が取り締まりで押さえられた('+yen(g.amt)+' の損)。');S.heatAdd=(S.heatAdd||0)+2}
+    else{const v=Math.round(g.amt*(1.6+rnd()*0.8)*late);S.money+=v;ledger('闇物資',v-g.amt);addLog('闇物資を売って '+yen(v)+'。')}});
+  S.goods=(S.goods||[]).filter(g=>g.at>S.turn);
+}
+// 月ごと:利息・契約・興行・競輪
+function shinogiMonth(){
+  (S.loans||[]).forEach(L=>{const m=memberOk(L.who);
+    if(rnd()<0.06){if(m&&rnd()<m.ude/100){addLog(m.name+'が焦げついた貸しを取り立てた。')}else{L.lost=true;addLog('貸した '+yen(L.amt)+' が焦げついた。取り立てられんかった。');ledger('金融',-L.amt);return}}
+    const v=Math.round(L.amt*L.rate*(1+((m&&m.saikaku)||40)/200));S.money+=v;ledger('金融(利息)',v);L.left--;
+    if(L.left<=0){S.money+=L.amt;addLog('貸した '+yen(L.amt)+' がもどってきた。')}});
+  S.loans=(S.loans||[]).filter(L=>L.left>0&&!L.lost);
+  Object.keys(S.contracts||{}).forEach(k=>{const C=S.contracts[k],m=memberOk(C.who);
+    if(m){const v=C.k==='niyaku'?Math.round(1500*(tokuju()?2:1)*(0.7+m.ude/150)):Math.round(800*(0.7+m.ude/150));S.money+=v;ledger(C.k==='niyaku'?'荷役':'用心棒',v)}
+    C.left--;if(C.left<=0){delete S.contracts[k];addLog(C.name+'の契約が切れた。')}});
+  (S.shows||[]).forEach(sw=>{const r=rnd();const m=memberOk(sw.who);const sk=(m&&m.saikaku)||40;const mult=r<0.35+sk/400?2.5:r<0.75?1.2:0.3;const v=Math.round(sw.amt*mult);S.money+=v;ledger('興行',v-sw.amt);addLog('興行は'+(mult>2?'大当たり':mult>1?'まずまず':'外れ')+'。'+yen(v)+'。')});
+  S.shows=[];
+  if(keirinOpen()&&S.shima.h_keirin&&S.shima.h_keirin.owner===P()){const v=5000;S.money+=v;ledger('競輪(ノミ屋・用心棒)',v)}
+  // しぼり取る店は、ときどき閉まる
+  Object.keys(S.shopMk||{}).forEach(g=>{if(S.shopMk[g]===3&&rnd()<0.08){if(!S.shopClosed)S.shopClosed={};S.shopClosed[g]=S.turn+9;const x=shopByGid(g);if(x)addLog(x.sh.name+'が、みかじめに耐えかねて店を閉めた。');S.heatAdd=(S.heatAdd||0)+1}});
+  S.lastLedger=S.ledger||{};S.ledger={};
+}
+function shinogiPanel(x){
+  const gid=x.gid,o=S.shima[x.sid].owner,mine=o===P();let h='';
+  if(mine&&!x.gid.startsWith('ura:')){const lv=shopMkLv(gid),own=S.ownShop&&S.ownShop[gid];
+    h+='<div style="margin-top:4px">'+(own?'組の店(上がり2.5倍)':'みかじめ:<b>'+SHOP_MK_NAME[lv]+'</b>')+(S.shopClosed&&S.shopClosed[gid]>=S.turn?'(今は閉まっとる)':'')+'</div>';
+    if(!own)h+='<div class="row">'+SHOP_MK_NAME.map((n,i)=>'<button '+(S.teban<=0||i===lv?'disabled ':'')+'onclick="setShopMk(\''+gid+'\','+i+')">'+n+'</button>').join('')+'<button '+(S.teban<=0||S.money<10000?'disabled ':'')+'onclick="buyShop(\''+gid+'\')">店を買い取る(10,000円)</button></div><div style="font-size:12px;color:#b9ab90">みかじめ(手番1):上げるほど上がりが増えるが、しぼり取ると店が閉まることがある。</div>';
+  }else if(o&&o!=='gq'&&!x.gid.startsWith('ura:'))h+='<div class="row"><button '+tb()+'onclick="if(confirm(\'いやがらせをしますか?\'))harass(\''+gid+'\')">いやがらせ(手番1・'+esc(gname(o))+'の恨みを買う)</button></div>';
+  const ks=Object.keys(SHINOGI).filter(k=>SHINOGI[k].shop(x));
+  if(ks.length){h+='<div style="margin-top:6px;font-weight:bold">しのぎ</div>';
+    ks.forEach(k=>{const D=SHINOGI[k],ok=shinogiAvail(k),t=tanto(D.stat);
+      const amts=k==='kinyu'?[5000,10000,20000]:k==='yami'?[3000,8000]:k==='kogyo'?[8000]:[0];
+      h+='<div class="row" style="align-items:center"><span>'+D.name+(ok?'':'(この時代はできん)')+(t&&ok?' 担当:'+esc(t.name)+'('+(D.stat==='ude'?'腕':'才覚')+(t[D.stat]||40)+')':'')+'</span>'+
+        (ok?amts.map(a=>'<button '+(S.teban<=0||!t||(a&&S.money<a)||(S.shopUsed&&S.shopUsed[gid]===S.turn)?'disabled ':'')+'onclick="shinAct(\''+k+'\',\''+gid+'\','+a+')">'+(a?yen(a):'する')+'(手番1)</button>').join(''):'')+'</div>';
+      if(k==='hiropon'&&ok)h+='<div style="font-size:12px;color:#e07060">'+(hiroponLaw()?'昭和26年の取締法から、捕まると長い服役。警察の目も大きく上がる。':'まだ取締法はないが、警察の目はある。')+'組員が中毒になることもある。</div>';
+    });}
+  return h;
+}
+function shinAct(k,gid,a){const m=doShinogi(k,gid,a);if(m){view.netaMsg=m;view.netaGid=gid}render()}
+function ledgerHtml(){const L=S.lastLedger||{};const ks=Object.keys(L);let h='<div style="margin-top:6px;font-weight:bold">先月のしのぎの帳面</div>';
+  if(!ks.length)return h+'<div style="font-size:13px;color:#b9ab90">まだない。店でしのぎを始めると、ここに出る。</div>';
+  const loans=(S.loans||[]).reduce((a,l)=>a+l.amt,0),cs=Object.values(S.contracts||{}).map(c=>c.name+'(あと'+c.left+'か月)');
+  return h+'<div style="font-size:14px">'+ks.map(k=>esc(k)+' '+(L[k]>=0?'+':'')+yen(L[k])).join('/')+'</div><div style="font-size:13px;color:#b9ab90">貸しつけ中 '+yen(loans)+(cs.length?'/契約:'+cs.join('、'):'')+'</div>';
+}
+// ===== v14:始め方 D(山守組の幹部から始める)=====
+const HACHININ=['山守義雄','坂井鉄也','広能昌三','矢野修司','神原精一','槙原政吉','山方新一','新開宇市'];
+const D_WHO={
+ '坂井鉄也':{shin:60,desc:'若衆頭(序列いちばん上)。子分が多く、腕もいい。山守の策謀で、まわりの幹部とぶつかりやすい。',extra:2,ude:8},
+ '広能昌三':{shin:55,desc:'幹部。義理がかたく、子分の忠義が高い。身代わり服役の命令が来やすい。',chu:15},
+ '矢野修司':{shin:45,desc:'幹部。度胸がある。坂井の一派ににらまれやすい。',ude:5},
+ '神原精一':{shin:40,desc:'幹部。土居組に寝返る道がある(寝返ると、土居組の若杉にねらわれる)。'},
+ '槙原政吉':{shin:70,desc:'幹部。山守と裏で通じて、信用を得やすい。子分の忠義が上がりにくい。',chu:-15},
+ '山方新一':{shin:50,desc:'幹部。広能と親しく、助けてもらえる。新開の舎弟(有田たち)にねらわれる。'},
+ '新開宇市':{shin:45,desc:'幹部。自分の舎弟(有田)がいて、すぐ動ける。坂井とぶつかり、駅でねらわれることがある。',follow:'有田俊雄'},
+};
+// 映画の運命:必ず起きるのではなく、起きやすい危ない出来事(年・月ごとの確率は推定)
+const FATE={
+ '坂井鉄也':{from:1955,p:0.02,kind:'kill',msg:'子どもへの土産を買っているところを、射たれた。'},
+ '新開宇市':{from:1954,p:0.03,kind:'kill',msg:'駅で、駅員に化けた男たちに刺された。'},
+ '矢野修司':{from:1953,p:0.015,kind:'kill',msg:'坂井の子分たちに襲われた。'},
+ '山方新一':{from:1952,p:0.01,kind:'kill',msg:'有田たちに襲われた。'},
+ '神原精一':{from:1949,p:0.01,kind:'turn',msg:'土居組に寝返った。'},
+};
+function isD(){return S&&S.start==='D'}
+function dActive(){return isD()&&S.d&&!S.d.goal&&!S.d.hamon}
+function dSelf(){return S.d?S.d.who:null}
+function yamamoriBoss(){return S.people['山守義雄']}
+function startD(opt){
+  const who=D_WHO[opt.who]?opt.who:'広能昌三',W=D_WHO[who];
+  S.start='D';S.player='player';S.parent='yamamori';S.parentRel=100;S.town='kure';
+  const sei=who.slice(0,2);S.gname.player=opt.name||sei+'一家';
+  S.d={who,shin:W.shin,tegara:{},me:who==='坂井鉄也'?14:ri(1,5),waka:false,order:null,orders:0,done:0,fails:0,goal:null,hamon:false};
+  // 山守組のいちばん小さい呉のシマを任される
+  const t=SHIMA_DEF.filter(d=>d.town==='kure'&&S.shima[d.id].owner==='yamamori').sort((a,b)=>a.inc-b.inc)[0];
+  if(t){S.shima[t.id].owner='player';S.home=t.id}
+  if(who==='新開宇市'&&S.gangs.shinkai){delete S.gangs.shinkai}
+  S.money=6000;
+}
+function dAfterArrive(){
+  if(!isD()||!S.d)return;
+  const who=S.d.who,p=S.people[who];
+  if(p){p.self=true;p.gang=P()}
+  const W=D_WHO[who]||{};
+  if(W.follow&&S.people[W.follow]){const f=S.people[W.follow];f.gang=P();f.post=S.home}
+  S.members.forEach(m=>{if(!m.boss){m.ude=Math.min(90,m.ude+(W.ude||0));m.chu=Math.max(10,Math.min(100,m.chu+(W.chu||0)))}});
+  HACHININ.slice(1).forEach(n=>{if(n!==who)S.d.tegara[n]=ri(0,6)+(n==='坂井鉄也'?8:0)});
+  S.d.prevRank=dRank();
+}
+function dTebanBase(){return S.d&&S.d.waka?3:2}
+// 信用
+function addShin(n,why){if(!dActive())return;S.d.shin=Math.max(0,Math.min(100,S.d.shin+n));if(why)addLog('山守の信用 '+(n>0?'+':'')+n+'('+why+')。');
+  if(S.d.shin<20)dHamon('信用をなくした')}
+function dHamon(why){if(!isD()||S.d.hamon)return;S.d.hamon=true;S.d.order=null;S.parentRel=0;addLog('山守組から破門された('+why+')。これからは一家だけで生きていく。');addKan(P(),KAN.enkiri,'山守組から破門')}
+// 山守の命令
+function dNewOrder(){
+  if(!dActive()||S.d.order)return;
+  if(S.d.forceOrder)S.d.forceOrder=false;else if(rnd()>0.13)return;
+  const r=rnd();let o;
+  if(r<0.4){const t=SHIMA_DEF.filter(d=>townOn(d.town)&&S.shima[d.id].owner&&!['yamamori','player','gq',...Object.keys(GANG_DEF).filter(g=>GANG_DEF[g].parent==='yamamori')].includes(S.shima[d.id].owner));if(!t.length)return;const d=pick(t);o={type:'take',target:d.id,text:gname(S.shima[d.id].owner)+'の'+d.name+'を取ってこい',until:S.turn+6}}
+  else if(r<0.6)o={type:'migawari',text:'身代わりで服役してこい(舎弟を出すか、自分が行くか)',until:S.turn+3};
+  else if(r<0.85){const a=ri(5,20)*1000;o={type:'money',amt:a,text:yen(a)+'を出せ',until:S.turn+3}}
+  else{const c=HACHININ.slice(1).filter(n=>n!==S.d.who&&S.people[n]&&S.people[n].st==='元気'&&S.people[n].gang!==P());if(!c.length)return;const n=pick(c);o={type:'mihari',target:n,text:n+'を見張れ(店で会って話してこい)',until:S.turn+6}}
+  S.d.order=o;S.d.orders++;S.teban=Math.max(0,S.teban-1);
+  addLog('山守から命令:「'+o.text+'」('+(o.type==='take'||o.type==='mihari'?'6旬のうちに':'返事をせえ')+')。');
+  if(!AUTO)S.d.popup=true;
+}
+function dOrderDone(ok,why){const o=S.d.order;if(!o)return;S.d.order=null;if(!AUTO){const L=YAMA_REACT[ok?'ok':'ng'];S.d.react={mood:ok?'niyari':'ikari',text:L[hash(o.text)%L.length],why:ok?'命令をこなした':why||'命令をこなせなかった'}}
+  if(ok){S.d.done++;S.d.me+=5;addKan(P(),5,'命令をこなした');addShin(o.type==='migawari'&&why==='self'?25:o.type==='take'?15:10,'命令をこなした')}
+  else{S.d.fails++;addShin(o.type==='migawari'?-20:-15,why||'命令をこなせなかった')}}
+function dCheckOrder(){
+  const o=S.d&&S.d.order;if(!o||!dActive())return;
+  if(o.type==='take'&&S.shima[o.target].owner===P()){dOrderDone(true);return}
+  if(o.until<S.turn)dOrderDone(false,o.type==='take'||o.type==='mihari'?'期限までにできなかった':'返事をしなかった');
+}
+function dAnswer(k){
+  const o=S.d&&S.d.order;if(!o)return;
+  if(o.type==='money'){if(k==='pay'&&S.money>=o.amt){S.money-=o.amt;S.gangs.yamamori&&(S.gangs.yamamori.money+=o.amt);dOrderDone(true)}else if(k==='no')dOrderDone(false,'金を出すのを断った')}
+  else if(o.type==='migawari'){
+    if(k==='shatei'){const c=alive().filter(m=>!m.boss&&!m.self&&m.st==='元気');if(!c.length)return;const m=pick(c);m.st='服役';m.heal=ri(6,12);m.post=null;addLog(m.name+'が身代わりで服役した。');dOrderDone(true)}
+    else if(k==='self'){const b=S.members.find(m=>m.boss);if(b){b.st='服役';b.heal=ri(6,12);b.post=null}addLog(S.d.who+'が自ら身代わりで服役した。');dOrderDone(true,'self')}
+    else if(k==='no')dOrderDone(false,'身代わりを断った')}
+  save();if(!AUTO)render();
+}
+// 見張り:命令の相手と話すとこなせる(talkTo から呼ぶ)
+function dOnTalk(name){const o=S.d&&S.d.order;if(o&&o.type==='mihari'&&o.target===name)dOrderDone(true)}
+// 上に顔を出す(山守と店で会ったとき、月1回)
+function dKao(){if(!dActive()||S.d.kaoMonth===mkey()||!useTeban())return;S.d.kaoMonth=mkey();addShin(5,'上に顔を出した');save();if(!AUTO)render()}
+// 季節ごとの盃事:手柄の順に序列を見直す
+function dSakazuki(){
+  if(!dActive())return;
+  HACHININ.slice(1).forEach(n=>{if(n===S.d.who)return;const p=S.people[n];if(!p||p.st==='死亡'||p.st==='堅気'||(p.gang!=='yamamori'&&p.gang!=='shinkai')){delete S.d.tegara[n];return}
+    S.d.tegara[n]=(S.d.tegara[n]||0)+ri(0,5)+((p.traits||[]).includes('ya')?2:0)});
+  const before=dRank();
+  const r=dRank();S.d.lastRank=r;
+  if(S.d.prevRank&&r<S.d.prevRank){addKan(P(),3,'序列が上がった');addLog('盃事で序列が上がった('+r+'番目)。')}
+  else if(S.d.prevRank&&r>S.d.prevRank)addLog('盃事で序列が下がった('+r+'番目)。');
+  S.d.prevRank=r;
+  if(r===1&&!S.d.waka){S.d.waka=true;addKan(P(),10,'若頭になった');addLog(S.d.who+'が山守組の若頭になった。')}
+  else if(r>1&&S.d.waka){S.d.waka=false;addLog('若頭からはずされた。')}
+}
+function dOrderList(){const L=Object.keys(S.d.tegara).map(n=>({n,t:S.d.tegara[n]}));L.push({n:S.d.who,t:S.d.me,me:true});return L.sort((a,b)=>b.t-a.t)}
+function dRank(){return dOrderList().findIndex(x=>x.me)+1}
+// 運命の危険(月ごと)
+function dFate(){
+  Object.keys(FATE).forEach(n=>{const F=FATE[n],p=S.people[n];if(!p||p.st==='死亡'||p.st==='堅気'||S.y<F.from)return;
+    const me=isD()&&S.d&&S.d.who===n;
+    if(S.fateGuard&&S.fateGuard[n]>=S.turn)return; // v17:危険を知らされた
+    let pr=F.p*(me?0.6:1);if(me&&S.home&&S.shima[S.home].guard===S.turn)pr=0;
+    if(me&&F.kind==='kill'){ // v17:自分の運命は、まず「危ない気配」で知らせる
+      const dg=dangerOn();
+      if(dg&&dg.by==='fate'){if(hidden()||rnd()>=0.5)return}
+      else{if((S.fateCool&&S.fateCool>=S.turn)||rnd()>=pr)return;setDanger('fate',4,'だれかに付けねらわれとる気がする');return}
+    }else if(rnd()>=pr)return;
+    if(F.kind==='turn'){if(me||!S.gangs.doi)return;p.gang='doi';addLog(n+'が'+F.msg)}
+    else{if(me){const b=S.members.find(m=>m.boss);if(b){b.st='死亡'}p.st='死亡';addLog(n+'が'+F.msg);S.gameover=true;addLog(gname(P())+'は親分を失った。')}
+      else{p.st='死亡';if(S.d&&S.d.tegara)delete S.d.tegara[n];addLog(n+'が'+F.msg)}}
+  });
+}
+// 跡目:若頭のときに山守がいなくなる(引退・服役・死亡)
+function dAtome(){
+  if(!dActive()||!S.d.waka)return;
+  const b=yamamoriBoss();let why=null;
+  if(!b||b.st==='死亡')why='山守が死んだ';else if(b.st==='服役')why='山守が服役した';else if(S.y>=1953&&rnd()<0.006)why='山守が引退した';
+  if(!why||!S.gangs.yamamori)return;
+  dTakeOver(why+'。若頭として跡目を継ぎ、山守組の組長になった');addKan(P(),30,'跡目を継いだ');S.d.goal='跡目';
+}
+function dTakeOver(msg){
+  SHIMA_DEF.forEach(d=>{if(S.shima[d.id].owner==='yamamori')S.shima[d.id].owner=P()});
+  peopleOf('yamamori').forEach(p=>{p.gang=P()});
+  if(yamamoriBoss()&&yamamoriBoss().st==='元気'&&S.d.goal!=='跡目')yamamoriBoss().st='堅気';
+  delete S.gangs.yamamori;S.parent=null;S.parentRel=0;S.gname.player='山守組(二代目 '+S.d.who.slice(0,2)+')';
+  const b=S.members.find(m=>m.boss);if(b)b.rank='組長';
+  addLog(msg+'。');
+}
+// 独立(のれん分け):信用80以上・序列3番目以内
+function dCanIndep(){return dActive()&&S.d.shin>=80&&dRank()<=3}
+function dIndep(){if(!dCanIndep()||!useTeban())return;S.d.goal='独立';S.parentRel=100;S.gname.player=S.d.who.slice(0,2)+'組';addKan(P(),15,'のれん分けで独立');addLog('山守の許しを得て、のれん分けで「'+gname(P())+'」を立てた。');save();if(!AUTO)render()}
+// 謀反:2回以上話した幹部(同志)が2人以上いるとき
+function dDoshi(){return HACHININ.slice(1).filter(n=>n!==S.d.who&&S.people[n]&&S.people[n].st==='元気'&&(S.people[n].najimi||0)>=2&&S.people[n].gang!==P())}
+function dRebel(){
+  if(!dActive()||dDoshi().length<2||!S.gangs.yamamori||!useTeban())return;
+  const al=dDoshi();const atk=free().reduce((a,m)=>a+m.ude,0)+al.reduce((a,n)=>a+S.people[n].ude,0);
+  const dv=gangPow('yamamori')*0.9;let msg;
+  if(atk*(0.6+rnd()*0.8)>dv*(0.6+rnd()*0.8)){al.forEach(n=>{S.people[n].gang=P()});dTakeOver('同志 '+al.join('・')+' と山守に弓を引き、山守組を乗っとった');addKan(P(),20,'謀反に勝った');S.d.goal='謀反';msg='謀反に勝った。'}
+  else{if(rnd()<0.5){const b=S.members.find(m=>m.boss);if(b)b.st='死亡';if(S.people[S.d.who])S.people[S.d.who].st='死亡';S.gameover=true;msg='謀反は失敗し、'+S.d.who+'は命を落とした。'}
+    else{dHamon('謀反に失敗');al.forEach(n=>{S.people[n].st='死亡'});msg='謀反は失敗した。同志は殺され、山守組を破門された。'}}
+  addLog(msg);checkEnd();save();if(!AUTO)render();
+}
+// 組の画面に出す D の欄
+function dPanel(){
+  if(!isD()||!S.d)return '';
+  let h='<div style="border:1px solid #5a4a36;border-radius:6px;padding:6px 8px;margin:6px 0">';
+  h+='<div><b>'+esc(S.d.who)+'</b>('+(S.d.goal?'目標を果たした:'+S.d.goal:S.d.hamon?'山守組を破門された':'山守組の'+(S.d.waka?'若頭':'幹部'))+')';
+  if(dActive())h+=' 山守の信用 <b style="color:#e8c27a">'+S.d.shin+'</b> 序列 '+dRank()+'番目 手柄 '+S.d.me+' 稼ぎの半分を上納';
+  h+='</div>';
+  const o=S.d.order;
+  if(o&&dActive()){h+='<div style="color:#e8a060">山守の命令:「'+esc(o.text)+'」(あと'+Math.max(0,o.until-S.turn)+'旬)</div>';
+    if(o.type==='money')h+='<div class="row"><button '+(S.money<o.amt?'disabled ':'')+'onclick="dAnswer(\'pay\')">出す('+yen(o.amt)+')</button><button onclick="dAnswer(\'no\')">断る</button></div>';
+    if(o.type==='migawari')h+='<div class="row"><button onclick="dAnswer(\'shatei\')">舎弟を出す</button><button onclick="dAnswer(\'self\')">自分が行く(信用が大きく上がる)</button><button onclick="dAnswer(\'no\')">断る</button></div>';}
+  if(dActive()){
+    h+='<div class="row">'+(dCanIndep()?'<button class="main" '+tb()+'onclick="dIndep()">のれん分けを願い出る(手番1)</button>':'<button disabled>のれん分け(信用80・序列3番目以内)</button>')+
+      '<button '+(dDoshi().length>=2&&S.teban>0?'':'disabled ')+'onclick="if(confirm(\'山守に弓を引きますか?\'))dRebel()">謀反を起こす(同志'+dDoshi().length+'人・2人から・手番1)</button><button onclick="showHachinin()">山守と七人</button></div>';
+    h+='<div style="font-size:13px;color:#b9ab90">跡目:若頭のときに山守がいなくなれば継げる。同志:店で2回以上話した幹部。</div>';
+  }
+  return h+'</div>';
+}
+function showHachinin(){
+  let h='<h3>山守と七人</h3><div class="hgrid">';
+  HACHININ.forEach(n=>{const p=S.people[n];const me=isD()&&S.d&&S.d.who===n;
+    const st=!p?'(まだ出てこない)':p.st==='死亡'?'死んだ':p.st==='堅気'?'足を洗った':p.st==='服役'?'服役中':p.st==='けが'?'けが':'元気';
+    const g=p?(me?gname(P())+'(自分)':gname(p.gang)):'';const t=me?S.d.me:(S.d&&S.d.tegara&&S.d.tegara[n]!=null?S.d.tegara[n]:'');
+    const k=kuchi(n,0);const dim=p&&(p.st==='死亡'||p.st==='堅気');
+    h+='<div class="hcell'+(me?' me':'')+'" data-name="'+esc(n)+'" style="'+(dim?'opacity:.55':'')+'">'+faceBox(n,120,p&&p.st==='死亡'?'':null)+'<b>'+esc(n)+'</b><div style="color:'+(st==='元気'?'#b9ab90':'#e07060')+'">'+st+(g?'・'+esc(g):'')+'</div>'+(t!==''?'<div>手柄 <b style="color:#e8c27a">'+t+'</b></div>':'')+(k?'<div style="font-size:12px">「'+esc(k)+'」</div>':'')+'</div>'});
+  openPanel(h+'</div>');
+}
+
+// ===== v32:山守組から独立。無理難題(21種・頼みの箱3つ)・今月の方針・兄弟盃(金額・確率はすべて推定の仮の値) =====
+const OYABUN=['山守義雄','槙原政吉','坂井鉄也'];
+const BRO_CAND=['広能昌三','山方新一','矢野修司','神原精一','新開宇市','坂井鉄也'];
+function nanOn(){
+  if(!(S&&S.nanOn&&S.nan&&S.start==='B'&&S.parent==='yamamori'))return false;
+  if(!S.nan.orders){S.nan.orders=S.nan.order?[S.nan.order]:[];S.nan.order=null}
+  if(!S.nan.fav)S.nan.fav={};
+  S.nan.orders.forEach(o=>{if(!o.id)o.id='n'+(S.nan.seq=(S.nan.seq||0)+1)});
+  return true}
+function famGang(g){return g==='yamamori'||!!(GANG_DEF[g]&&GANG_DEF[g].parent==='yamamori')}
+function oyabunOK(n){const p=S.people[n];return !!p&&p.st!=='死亡'&&p.st!=='堅気'&&p.gang==='yamamori'}
+function nanRel(n,why){if(!nanOn())return;const b=S.parentRel;S.parentRel=Math.max(0,Math.min(100,b+n));
+  addLog('山守組との関係 '+(n>0?'+':'')+n+'('+why+')。');
+  if(S.parentRel<=0&&b>0){S.nan.orders=[];addLog('山守組から縁を切られた。これからは自分の力だけで生きていく。');addKan(P(),KAN.enkiri,'山守組から縁を切られた')}}
+function nanAmt(){return Math.min(12000,Math.round((2000+700*ownedBy(P()).length+300*(S.y-1946))/500)*500)}
+function r500(v){return Math.max(500,Math.round(v/500)*500)}
+// 今月の方針
+const PLAN_DEF={walk:['店を歩く','店で話すと、なじみが多く増える'],tsukiai:['付き合い','兄弟盃が2,000円・兄弟分の祝い金が増える・そのほかの頼みの関係+3'],attack:['殴りこみ','殴りこみが1割強くなる'],shinogi:['しのぎ','しのぎをするたびに500円'],tanomi:['頼み','頼みをこなしたときの関係+3・取る系の期限+2旬']};
+function planHas(k){return !!(nanOn()&&S.plan&&S.plan.k===mkey()&&S.plan.p.includes(k))}
+function planToggle(k){if(!nanOn())return;if(!S.plan||S.plan.k!==mkey())S.plan={k:mkey(),p:[]};
+  const i=S.plan.p.indexOf(k);if(i>=0)S.plan.p.splice(i,1);else if(S.plan.p.length<3)S.plan.p.push(k);save();if(!AUTO){render();nanReopen()}}
+function nanPlanHtml(){
+  const on=S.plan&&S.plan.k===mkey()?S.plan.p:[];
+  let h='<div style="margin-top:4px"><b>今月の方針</b>(3つまで。選んだ仕事に、おまけがつく)</div><div class="row">';
+  Object.keys(PLAN_DEF).forEach(k=>{h+='<button style="max-width:30%;text-align:left;'+(on.includes(k)?'background:#7a1f16':'')+'" onclick="planToggle(\''+k+'\')"><b>'+PLAN_DEF[k][0]+'</b><br><small>'+PLAN_DEF[k][1]+'</small></button>'});
+  return h+'</div>'}
+// 頼みの種類(w:[山守,槙原,坂井]のあらわれやすさ。rel:こなした関係、bad:しくじり、gold:手間賃。k:do=条件をみたす/ask=その場で答える)
+const NAN_T={
+ take:{k:'do',rel:15,bad:-15,days:6,gold:2000,w:[1,0.3,3]},
+ kuraseru:{k:'do',rel:12,bad:-12,days:6,gold:1500,w:[0.3,0.3,3]},
+ arasu:{k:'do',rel:8,bad:-10,days:6,w:[0.2,0.3,2.5]},
+ mihari:{k:'do',rel:8,bad:-8,days:6,w:[1,2,0.5]},
+ uwasa:{k:'do',rel:8,bad:-8,days:6,w:[0.6,2.5,0.3]},
+ mamore:{k:'do',rel:10,bad:-10,days:6,gold:1000,w:[1,0.3,2.5]},
+ chusai:{k:'ask',rel:10,bad:-6,days:3,w:[1,0.3,1.5]},
+ money:{k:'ask',rel:8,bad:-20,days:3,bar:1,w:[3,1.5,1]},
+ maebarai:{k:'ask',rel:6,bad:-10,days:3,w:[1.5,0.3,0]},
+ shugi:{k:'ask',rel:6,bad:-12,days:3,bar:1,w:[2,1.5,1]},
+ settai:{k:'ask',rel:8,bad:-12,days:3,bar:1,w:[2,2.5,0.3]},
+ hoshonin:{k:'ask',rel:10,bad:-15,days:3,w:[1.5,1,0.2]},
+ tsuke:{k:'ask',rel:8,bad:-10,days:3,bar:1,w:[1,2,0]},
+ wakashu:{k:'ask',rel:8,bad:-8,days:3,w:[1.5,1,1]},
+ kashite:{k:'ask',rel:10,bad:-10,days:3,w:[0.5,2,1]},
+ migawari:{k:'ask',rel:12,bad:-20,days:3,w:[2,0.3,0.5]},
+ kakumau:{k:'ask',rel:8,bad:-8,days:3,w:[0.5,0.5,2]},
+ kiru:{k:'ask',rel:6,bad:-6,days:3,w:[0.3,2,0.8]},
+ tsukai:{k:'ask',rel:10,bad:-8,days:3,w:[1.5,1,0.5]},
+ yojinbo:{k:'ask',rel:12,bad:-10,days:3,w:[2,0.2,1.5]},
+ atama:{k:'ask',rel:10,bad:-6,days:3,w:[2,0.5,0.3]}};
+function wpick(L){let t=L.reduce((a,x)=>a+x[1],0),r=rnd()*t;for(const x of L){r-=x[1];if(r<=0)return x[0]}return L.length?L[L.length-1][0]:null}
+function nanEnemyGangs(){return Object.keys(S.gangs).filter(g=>g!==P()&&!famGang(g)&&ownedBy(g).some(d=>townOn(d.town)))}
+function nanMake(type,giver){
+  const T=NAN_T[type];if(!T)return null;
+  const o={id:'n'+(S.nan.seq=(S.nan.seq||0)+1),type,giver,delay:0,until:S.turn+T.days+(T.k==='do'&&planHas('tanomi')?2:0)};
+  const fav=Math.max(0.6,1-0.1*(S.nan.fav[giver]||0));
+  const V=a=>pick(a);
+  if(type==='take'){const t=SHIMA_DEF.filter(d=>{const w=S.shima[d.id].owner;return townOn(d.town)&&w&&w!==P()&&w!=='gq'&&!famGang(w)});if(!t.length)return null;const d=pick(t);o.target=d.id;o.text=gname(S.shima[d.id].owner)+'の'+d.name+V(['を取ってこい','を取ってこんかい','をわしにくれてやれ'])}
+  else if(type==='kuraseru'||type==='arasu'||type==='tsukai'){const gs=nanEnemyGangs();if(!gs.length)return null;o.gang=pick(gs);const n=gname(o.gang);
+    o.text=type==='kuraseru'?n+'の者を黙らせろ。シマに殴りこんで勝ってこい':type==='arasu'?n+'のシマを荒らしてこい。勝たんでもええ、一度攻めろ':n+'へ手打ちの使いに立て(手番1)'}
+  else if(type==='mihari'){const c=Object.values(S.people).filter(p=>!p.npc&&p.st==='元気'&&p.gang!==P()&&!famGang(p.gang)&&S.gangs[p.gang]);if(!c.length)return null;const p=pick(c);o.target=p.name;o.text=p.name+'('+gname(p.gang)+')を見張れ。店で会うて話してこい'}
+  else if(type==='uwasa'){const gs=nanEnemyGangs();if(!gs.length)return null;o.gang=pick(gs);o.seen=[];o.text=gname(o.gang)+'の様子を探ってこい。店で他組の者2人に話を聞いてこい'}
+  else if(type==='mamore'){o.n=0;o.text=(S.y<=1949?'闇市':'港')+'の荷を守れ。シマの守りを2回固めてやれ'}
+  else if(type==='chusai')o.text=V(['身内のもめごとの仲裁に入れ(手番1・うまくいくとは限らん)','古い者同士の喧嘩を収めてこい(手番1)'])
+  else if(type==='money'){o.amt=r500(nanAmt()*fav);o.text=yen(o.amt)+V(['を都合してくれ','を貸してくれんか。すぐ返す','をこしらえてくれ'])}
+  else if(type==='maebarai'){o.amt=tribute();o.text='上納金を先に納めてくれ('+yen(o.amt)+'。来月ぶんは取らん)'}
+  else if(type==='shugi'){o.amt=r500(ri(2,6)*500*(1+0.15*(S.y-1946))*fav);o.text=V(['若頭の祝言じゃ、祝儀に','組の者の葬式じゃ、香典に','親分衆の襲名祝いに','子分に子が生まれた、祝いに'])+yen(o.amt)+'を包んでくれ'}
+  else if(type==='settai'){o.amt=r500(nanAmt()*1.2*fav);o.text=V(['宴会を開く。費用','料亭で客を迎える。おまえが','役人を接待する。金'])+'(約'+yen(o.amt)+')を持ってくれ'}
+  else if(type==='hoshonin'){o.amt=Math.min(30000,nanAmt()*3);o.text=V(['借金の保証人になってくれ','判を押してくれ。保証人じゃ'])+'(額は'+yen(o.amt)+'・踏み倒されることもある)'}
+  else if(type==='tsuke'){o.amt=r500(nanAmt()*0.8*fav);o.text=V(['署に付け届けを持っていけ','役人に握らせてこい'])+'('+yen(o.amt)+')'}
+  else if(type==='wakashu')o.text='うちの若いのを一人、おまえのとこで預かって面倒を見てやれ';
+  else if(type==='kashite')o.text='若い衆を一人貸せ。しばらく使う';
+  else if(type==='migawari')o.text='身代わりで服役してくれ';
+  else if(type==='kakumau')o.text='訳ありの者を一人、かくまってやれ';
+  else if(type==='kiru')o.text='使えん子分がおるじゃろう、一人切れ';
+  else if(type==='yojinbo')o.text='今旬は、わしの用心棒をせえ(手番2つ)';
+  else if(type==='atama')o.text='古い親分に頭を下げに行け。顔を立てい(貫禄が少し下がる)';
+  return o;
+}
+function nanNew(){
+  if(!nanOn()||!parentOK()||S.nan.orders.length>=3||S.turn<(S.nan.gap||0))return;
+  if(rnd()>0.18)return;
+  const gv=OYABUN.filter(oyabunOK);
+  const giver=gv.length?pick(gv.concat(gv.includes('山守義雄')?['山守義雄']:[])):'山守義雄';
+  const gi=Math.max(0,OYABUN.indexOf(giver));
+  const sh=ownedBy(P()).length,al=alive().length,nb=free().filter(m=>!m.boss&&!m.self).length;
+  let L=Object.keys(NAN_T).map(t=>{let w=NAN_T[t].w[gi];
+    if(['hoshonin','yojinbo','tsuke','settai'].includes(t)&&sh<2)w=0;
+    if((t==='kashite'||t==='kiru')&&al<4)w=0;
+    if((t==='wakashu'||t==='kakumau')&&al>=cap())w=0;
+    if(t==='migawari'&&nb<1)w=0;
+    if(t==='mamore')w*=S.y<=1949?2:0.7;
+    if(t==='tsuke')w*=S.y>=1950?2:0.5;
+    if((t==='kuraseru'||t==='arasu')&&S.y>=1950)w*=1.5;
+    if(t==='settai'&&S.y>=1952)w*=1.5;
+    return [t,w]}).filter(x=>x[1]>0&&!S.nan.orders.some(o=>o.type===x[0]));
+  for(let i=0;i<6&&L.length;i++){const t=wpick(L);const o=nanMake(t,giver);
+    if(o){S.nan.orders.push(o);S.nan.gap=S.turn+1;addLog(giver+'から無理難題:「'+o.text+'」(あと'+(o.until-S.turn)+'旬)。');if(!AUTO)S.nan.popup=true;return}
+    L=L.filter(x=>x[0]!==t)}
+}
+function nanFinish(o,ok,why,rel){
+  if(!S.nan.orders.includes(o))return;
+  S.nan.orders=S.nan.orders.filter(x=>x!==o);
+  const T=NAN_T[o.type]||{k:'ask',rel:8,bad:-8};
+  if(ok){S.nan.done++;S.nan.fav[o.giver]=(S.nan.fav[o.giver]||0)+1;addKan(P(),3+(o.giver==='坂井鉄也'?2:0),o.giver+'の頼みをこなした');
+    let r=rel!=null?rel:T.rel;if(planHas('tanomi'))r+=3;if(T.k==='ask'&&planHas('tsukiai'))r+=3;if(o.acc&&T.k==='do')r+=3;
+    nanRel(r,why||'頼みをこなした');
+    if(T.gold){S.money+=T.gold;addLog('手間賃に'+yen(T.gold)+'をもらった。')}
+    if(S.nan.done%3===0)nanGrant()}
+  else{S.nan.fails++;nanRel(rel!=null?rel:T.bad,why||'頼みをこなせなかった')}}
+function nanGrant(){
+  if(ownedBy('yamamori').length<=3)return;
+  const c=SHIMA_DEF.filter(d=>S.shima[d.id].owner==='yamamori'&&townOn(d.town)).sort((a,b)=>a.inc-b.inc)[0];if(!c)return;
+  S.shima[c.id].owner=P();S.shima[c.id].mk=1;if(!S.home)S.home=c.id;
+  addLog('山守から'+c.name+'のシマを任された。');addKan(P(),KAN.shima,c.name+'を任された');
+}
+function nanCheck(){if(!nanOn())return;
+  if(!parentOK()){S.nan.orders=[];return}
+  S.nan.orders.slice().forEach(o=>{
+    if(!S.nan.orders.includes(o))return;
+    if(o.type==='take'&&S.shima[o.target].owner===P()){nanFinish(o,true);return}
+    if(o.until<S.turn)nanFinish(o,false,(NAN_T[o.type]||{}).k==='do'?'期限までにできなかった':'返事をしなかった')})}
+function nanOnTalk(name){if(!nanOn())return;const p=S.people[name];
+  if(planHas('walk')&&p)p.najimi=(p.najimi||0)+1;
+  S.nan.orders.slice().forEach(o=>{
+    if(o.type==='mihari'&&o.target===name)nanFinish(o,true);
+    else if(o.type==='uwasa'&&p&&!p.npc&&p.gang!==P()&&!o.seen.includes(name)){o.seen.push(name);if(o.seen.length>=2)nanFinish(o,true)}})}
+function nanOnAttack(prev,won){S.nan.orders.slice().forEach(o=>{
+  if(o.type==='kuraseru'&&won&&prev===o.gang)nanFinish(o,true);
+  else if(o.type==='arasu'&&prev===o.gang)nanFinish(o,true)})}
+function nanOnGuard(){S.nan.orders.slice().forEach(o=>{if(o.type==='mamore'){o.n++;if(o.n>=2)nanFinish(o,true)}})}
+function nanAnswer(id,k){if(!nanOn())return;const o=S.nan.orders.find(x=>x.id===id);if(!o)return;
+  const T=NAN_T[o.type]||{k:'ask',rel:8,bad:-8};
+  const payTo=a=>{S.money-=a;if(S.gangs.yamamori)S.gangs.yamamori.money+=a};
+  if(k==='delay'){if(!o.delay){o.delay=1;o.until+=T.k==='do'?3:2;nanRel(-2,'日にちを延ばしてもらった')}}
+  else if(k==='no')nanFinish(o,false,'断った');
+  else if(T.k==='do'){if(k==='yes'&&!o.acc){o.acc=true;addLog('「'+o.text+'」を引き受けた。')}}
+  else if(k==='bar'&&T.bar){const h=Math.round(o.amt/2);if(S.money<h)return;payTo(h);
+    if(rnd()<0.55){addLog(o.giver+'「まあ、ええじゃろう」半分で話がついた。');nanFinish(o,true,'値切りが通った',3)}
+    else{const rest=Math.min(S.money,o.amt-h);payTo(rest);addLog(o.giver+'「わしをなめとるんか」結局、残りも払わされた。');nanFinish(o,false,'値切りが通らなかった',-4)}}
+  else if(k==='yes'||k==='shatei'||k==='self'){
+    const t=o.type;
+    if(t==='money'||t==='shugi'||t==='settai'||t==='tsuke'){if(S.money<o.amt)return;payTo(o.amt);if(t==='tsuke')addKan(P(),1,'付け届けをした');nanFinish(o,true)}
+    else if(t==='hoshonin'){if(rnd()<0.35){const l=Math.min(S.money,Math.round(o.amt*0.4));S.money-=l;addLog(o.giver+'が借金を踏み倒した。保証人の責めで '+yen(l)+' を払わされた。')}nanFinish(o,true)}
+    else if(t==='maebarai'){if(S.money<o.amt)return;payTo(o.amt);S.nan.prepaid=1;nanFinish(o,true)}
+    else if(t==='wakashu'){if(alive().length>=cap()||S.money<1000)return;S.money-=1000;const m=newMember('若い衆',25,50);S.members.push(m);addLog(m.name+'を預かった(支度金 '+yen(1000)+')。');nanFinish(o,true)}
+    else if(t==='kashite'){const c=free().filter(m=>!m.boss&&!m.self);if(!c.length)return;const m=pick(c);
+      if(rnd()<0.7){m.st='服役';m.heal=ri(6,12);m.post=null;addLog(m.name+'が'+o.giver+'のもとへ出向いた(しばらく戻らん)。')}
+      else{m.st='破門';m.post=null;addLog(m.name+'は'+o.giver+'のもとに居ついて、戻ってこなかった。')}nanFinish(o,true)}
+    else if(t==='migawari'){
+      if(k==='self'){const b=S.members.find(m=>m.boss);if(b){b.st='服役';b.heal=ri(6,12);b.post=null}addLog('親分が自ら身代わりで服役した。');nanFinish(o,true,'自分が身代わりになった',25)}
+      else{const c=alive().filter(m=>!m.boss&&!m.self&&m.st==='元気');if(!c.length)return;const m=pick(c);m.st='服役';m.heal=ri(6,12);m.post=null;addLog(m.name+'が身代わりで服役した。');nanFinish(o,true)}}
+    else if(t==='kakumau'){if(alive().length>=cap())return;const m=newMember('若い衆',45,70);m.chu=ri(30,50);S.members.push(m);addLog('訳ありの '+m.name+' をかくまった。');nanFinish(o,true)}
+    else if(t==='kiru'){const c=free().filter(m=>!m.boss&&!m.self).sort((a,b)=>(a.ude+a.chu)-(b.ude+b.chu));if(alive().length<4||!c.length)return;
+      const m=c[0];m.st='破門';m.post=null;alive().forEach(x=>{x.chu=Math.max(0,x.chu-3)});addLog(m.name+'を切った。ほかの者の忠義が少し下がった。');nanFinish(o,true)}
+    else if(t==='chusai'){if(!useTeban())return;if(rnd()<0.7)nanFinish(o,true);else nanFinish(o,false,'仲裁がうまくいかなかった',-3)}
+    else if(t==='tsukai'){if(!useTeban())return;if(rnd()<0.6){addKan(P(),2,'手打ちの使いをつとめた');nanFinish(o,true)}else nanFinish(o,false,'手打ちの使いが不調に終わった',-4)}
+    else if(t==='yojinbo'){if(S.teban<1)return;S.teban=Math.max(0,S.teban-2);addLog(o.giver+'の用心棒についた。');nanFinish(o,true)}
+    else if(t==='atama'){addKan(P(),-2,'頭を下げた');nanFinish(o,true)}
+  }
+  save();if(!AUTO){render();nanReopen()}
+}
+function nanReopen(){if(!AUTO&&view&&view.nanPop)openPanel(nanCall())}
+function nanAuto(){
+  if(!S.plan||S.plan.k!==mkey())S.plan={k:mkey(),p:Object.keys(PLAN_DEF).sort(()=>rnd()-0.5).slice(0,3)};
+  S.nan.orders.slice().forEach(o=>{const T=NAN_T[o.type];if(!T||!S.nan.orders.includes(o))return;
+    if(T.k==='do'){
+      if(!o.acc&&rnd()<0.8)nanAnswer(o.id,'yes');
+      if((o.type==='take'||o.type==='kuraseru'||o.type==='arasu')&&S.teban>0){
+        let id=o.target;if(!id){const c=SHIMA_DEF.filter(d=>townOn(d.town)&&S.shima[d.id].owner===o.gang).sort((a,b)=>defense(a.id)-defense(b.id));id=c.length?c[0].id:null}
+        const f2=free().sort((a,b)=>b.ude-a.ude).slice(0,4).map(m=>m.id);if(id&&f2.length>=2)attack(id,f2)}
+      else if(o.type==='mihari'||o.type==='uwasa'){const y0=S.yoru;let done=false;for(const yy of [false,true]){if(done||S.teban<1)break;S.yoru=yy;
+        for(const x of allShops()){const p=peopleAt(x.gid).find(p=>o.type==='mihari'?p.name===o.target:(!p.npc&&p.gang!==P()&&!(o.seen||[]).includes(p.name)));if(p){talkTo(p.name);done=true;break}}}S.yoru=y0}
+      else if(o.type==='mamore'&&S.teban>0){const own=ownedBy(P());if(own.length)guardShima(own[0].id)}
+      return}
+    if(o.type==='migawari'){nanAnswer(o.id,alive().filter(m=>!m.boss&&m.st==='元気').length>2?'shatei':'no');return}
+    if(rnd()<0.12){nanAnswer(o.id,'no');return}
+    nanAnswer(o.id,T.bar&&S.money<(o.amt||0)+3000?'bar':'yes')})}
+// 兄弟盃
+function broList(){return Object.keys((S&&S.bro)||{}).map(n=>S.people[n]).filter(p=>p&&p.st==='元気')}
+function broCount(){return Object.keys(S.bro||{}).filter(n=>S.people[n]&&S.people[n].st!=='死亡').length}
+function broCost(){return planHas('tsukiai')?2000:3000}
+function broCan(p){return nanOn()&&!p.npc&&BRO_CAND.includes(p.name)&&!(S.bro&&S.bro[p.name])&&(p.najimi||0)>=2&&p.gang!==P()&&broCount()<3}
+function broPledge(name){const p=S.people[name];if(!p||!broCan(p)||S.money<broCost()||!useTeban())return false;
+  S.money-=broCost();if(!S.bro)S.bro={};S.bro[name]=S.turn;p.najimi=(p.najimi||0)+2;addKan(P(),4,name+'と兄弟盃');
+  addLog('【盃事】'+name+'と兄弟盃を交わした。助け合う仲になった。');save();return true}
+function broAct(name){if(broPledge(name)){view.netaMsg=name+'と兄弟盃を交わした。これからは助け合う仲じゃ。';view.netaGid=view.gid||('ura:'+view.id)}render()}
+function broAtk(){return broList().reduce((a,p)=>a+p.ude*0.6,0)}
+function broDef(){return broList().reduce((a,p)=>a+p.ude*0.3,0)}
+function broGift(){broList().forEach(p=>{if(rnd()<(planHas('tsukiai')?0.3:0.15)){const g=ri(1,3)*1000;S.money+=g;addLog('兄弟分の'+p.name+'が祝いを持って顔を出した(+'+yen(g)+')。')}})}
+function nanAutoBro(){if(S.teban<1||S.money<5000||broCount()>=3||rnd()>0.2)return;
+  for(const yy of [false,true]){S.yoru=yy;for(const x of allShops()){const p=peopleAt(x.gid).find(p=>BRO_CAND.includes(p.name)&&p.gang!==P()&&!(S.bro&&S.bro[p.name]));
+    if(p){if((p.najimi||0)<2)talkTo(p.name);else broPledge(p.name);return}}}}
+// 画面
+function nanRow(o){
+  const T=NAN_T[o.type]||{k:'ask',rel:8};const left=Math.max(0,o.until-S.turn);
+  const dis=c=>c?'disabled ':'';
+  let h='<div style="display:flex;gap:6px;margin:4px 0;align-items:flex-start;border-top:1px solid #3a2f22;padding-top:4px">'+faceBox(o.giver,56,null)+'<div style="flex:1;min-width:0"><b>'+esc(o.giver)+'</b>「'+esc(o.text)+'」 <span style="color:#b9ab90;font-size:13px">あと'+left+'旬・ごほうび:関係+'+T.rel+(T.gold?'・'+yen(T.gold):'')+(o.acc?'・引き受け済み':'')+'</span><div class="row">';
+  const b=(k,label,d)=>'<button '+dis(d)+'onclick="nanAnswer(\''+o.id+'\',\''+k+'\')">'+label+'</button>';
+  const t=o.type;
+  if(T.k==='do'){h+=b('yes','引き受ける',o.acc)}
+  else if(t==='money'||t==='shugi'||t==='settai'||t==='tsuke'){h+=b('yes','出す('+yen(o.amt)+')',S.money<o.amt)+b('bar','値切る(半額・通らんこともある)',S.money<Math.round(o.amt/2))}
+  else if(t==='maebarai')h+=b('yes','先に納める('+yen(o.amt)+')',S.money<o.amt);
+  else if(t==='hoshonin')h+=b('yes','保証人になる');
+  else if(t==='wakashu')h+=b('yes','預かる(支度金 '+yen(1000)+')',S.money<1000||alive().length>=cap());
+  else if(t==='kashite')h+=b('yes','貸す',alive().length<4);
+  else if(t==='migawari')h+=b('shatei','舎弟を出す')+b('self','自分が行く(関係が大きく上がる)');
+  else if(t==='kakumau')h+=b('yes','かくまう',alive().length>=cap());
+  else if(t==='kiru')h+=b('yes','切る',alive().length<4);
+  else if(t==='chusai'||t==='tsukai')h+=b('yes','引き受ける(手番1)',S.teban<1);
+  else if(t==='yojinbo')h+=b('yes','引き受ける(手番2つ)',S.teban<1);
+  else h+=b('yes','引き受ける');
+  h+=b('delay','待ってもらう',o.delay)+b('no','断る');
+  return h+'</div></div></div>';
+}
+function nanPanel(){
+  if(!nanOn())return '';
+  let h='<div style="border:1px solid #5a4a36;border-radius:6px;padding:6px 8px;margin:6px 0">';
+  h+='<div><b>山守組のしたの組</b> 山守組との関係 <b style="color:#e8c27a">'+S.parentRel+'</b>(頼みをこなした '+S.nan.done+'回・しくじり '+S.nan.fails+'回)'+(S.parentRel<40&&parentOK()?' <span style="color:#e8a060">上納金が高くなっている</span>':'')+(parentOK()?'':' <span style="color:#e8a060">縁が切れた</span>')+'</div>';
+  if(parentOK()){
+    h+='<div style="margin-top:4px"><b>頼みの箱</b>('+S.nan.orders.length+'/3。どれを先にやるか選ぶ)</div>';
+    h+=S.nan.orders.length?S.nan.orders.map(nanRow).join(''):'<div style="color:#b9ab90">いまは頼みはない。</div>';
+  }
+  h+=nanPlanHtml();
+  const bl=broList();
+  h+='<div style="margin-top:4px">兄弟分:'+(bl.length?bl.map(p=>esc(p.name)).join('、')+'(殴りこみに加勢・守りも上がる)':'まだいない。店で2回以上話した幹部と、兄弟盃を交わせる('+yen(broCost())+')')+'</div>';
+  h+='<div class="row"><button onclick="showOyabun()">山守組の親分衆と幹部</button></div></div>';
+  return h;
+}
+function nanCall(){
+  if(!nanOn())return '';
+  const os=S.nan.orders;
+  if(!os.length)return '<h3>今月の方針</h3>'+nanPanel();
+  const o=os[os.length-1],g=o.giver;
+  const say=g==='山守義雄'?'頼むけえ、'+o.text+'。わしの顔を立ててくれんかいのう。':g==='槙原政吉'?'のう、'+o.text+'。わしからの頼みじゃ、ええのう?':o.text+'。やってくれい。';
+  if(g==='山守義雄')return '<h3>山守から呼び出し</h3>'+yamaCall('naki',say,nanPanel());
+  return '<h3>'+esc(g)+'から呼び出し</h3><div class="ycall">'+faceBox(g,170,null).replace(/style="[^"]*"/,'')+'<div style="flex:1;min-width:0"><div class="ysay"><b>'+esc(g)+'</b>「'+esc(say)+'」</div>'+nanPanel()+'</div></div>';
+}
+function showOyabun(){
+  const names=OYABUN.concat(BRO_CAND.filter(n=>!OYABUN.includes(n)));
+  let h='<h3>山守組の親分衆と幹部</h3><div class="hgrid">';
+  names.forEach(n=>{const p=S.people[n];
+    const st=!p?'(まだ出てこない)':p.st==='死亡'?'死んだ':p.st==='堅気'?'足を洗った':p.st==='服役'?'服役中':p.st==='けが'?'けが':'元気';
+    const tag=OYABUN.includes(n)?'親分衆':(S.bro&&S.bro[n]?'兄弟分':'幹部');
+    const dim=p&&(p.st==='死亡'||p.st==='堅気');
+    h+='<div class="hcell" data-name="'+esc(n)+'" style="'+(dim?'opacity:.55':'')+'">'+faceBox(n,120,p&&p.st==='死亡'?'':null)+'<b>'+esc(n)+'</b><div style="color:'+(st==='元気'?'#b9ab90':'#e07060')+'">'+tag+'・'+st+(p?'・'+esc(gname(p.gang)):'')+'</div>'+(p&&!p.npc?'<div style="font-size:12px">なじみ '+(p.najimi||0)+'</div>':'')+'</div>'});
+  openPanel(h+'</div>');
+}
+// ===== v12:店の中の画面 =====
+function yoruBtn(){const b=document.createElement('button');b.className='yorubtn';b.textContent=isYoru()?'☾ 夜に歩いている(昼にする)':'☀ 昼に歩いている(夜にする)';b.onclick=()=>setYoru(!isYoru());$('layer').appendChild(b)}
+function hitokotoFor(gid,kind,town){const hh=hash(gid+'|'+S.turn+'|'+(isYoru()?1:0));if(hh%3===0){const save0=rnd;rnd=()=>((hh>>>3)%1000)/1000;const e=eraLine(town);rnd=save0;if(e)return e}const L=HITOKOTO[kind]||HITOKOTO.izakaya;return L[hh%L.length]}
+function shopExtras(gid,kind,town){
+  let h='';
+  if(!shopOpen(kind))return '<div style="color:#b9ab90">今は閉まっとる。'+(OPEN.yoru.includes(kind)?'夜':'昼')+'に来んさい。</div>';
+  if(S.shopClosed&&S.shopClosed[gid]>=S.turn)return '<div style="color:#b9ab90">店を閉めとる(あと'+(S.shopClosed[gid]-S.turn+1)+'旬)。</div>';
+  if(!S.visited)S.visited={};S.visited[gid]=true;
+  h+='<div style="margin:2px 0">店の者「'+esc(hitokotoFor(gid,kind,town))+'」</div>';
+  if(view.netaMsg&&view.netaGid===gid)h+='<div style="color:#e8c27a">'+esc(view.netaMsg)+'</div>';
+  const c=candAt(gid);
+  if(c){const ok=c.seen>=2;h+='<div style="margin-top:4px;color:#e8c27a">新人の候補:<b>'+esc(c.name)+'</b>('+c.type+'・'+c.age+'歳)腕'+(ok?c.ude:STAR(c.ude))+' 度胸'+(ok?c.dokyo:STAR(c.dokyo))+' 才覚'+(ok?c.saikaku:STAR(c.saikaku))+(ok?' 忠義'+c.chu:'')+'</div><div class="row"><button '+tb()+'onclick="candAct(\'talk\',\''+gid+'\')">話す(手番1'+(ok?'':'・2回でくわしく分かる')+')</button><button '+(S.teban<=0||S.money<candCost(c)||alive().length>=cap()?'disabled ':'')+'onclick="candAct(\'hire\',\''+gid+'\')">声をかける(支度金'+yen(Math.max(1000,candCost(c)))+'・手番1・見こみ'+Math.round(candChance(c)*100)+'%)</button></div>'}
+  const ps=peopleAt(gid);
+  if(ps.length){
+    h+='<div style="margin-top:4px">店にいる者:</div><div class="pcards">';
+    ps.forEach(p=>{const npc=p.npc;const k=kuchi(p.name);
+      h+='<div class="pcard">'+faceBox(p.name,72)+'<div style="min-width:0"><b>'+esc(p.name)+'</b> <span style="color:#b9ab90">'+(npc?esc(p.role||'町の人'):esc(gname(p.gang))+'・'+esc(p.rank))+'</span>'+(S.met&&S.met[p.name]?' <span style="font-size:12px">●会うたことがある</span>':'')+
+        (k?'<div class="kc">「'+esc(k)+'」</div>':'')+(npc?'':'<div style="font-size:13px;color:#b9ab90">腕'+p.ude+'・忠義'+p.chu+(p.traits&&p.traits.length?'・'+traitTxt(p):'')+'</div>')+
+        '<div class="row"><button '+tb()+'onclick="shopAct(\'talk\',\''+esc(p.name)+'\')">話す(手番1)</button>'+(p.name==='山守義雄'&&dActive()?'<button '+(S.teban<=0||S.d.kaoMonth===mkey()?'disabled ':'')+'onclick="dKao()">上に顔を出す(信用+5・月1回・手番1)</button>':'')+
+        (broCan(p)?'<button '+(S.teban<=0||S.money<broCost()?'disabled ':'')+'onclick="broAct(\''+esc(p.name)+'\')">兄弟盃を交わす('+yen(broCost())+'・手番1・殴りこみに加勢してくれる)</button>':'')+
+        (canPoach(p)?'<button '+(S.teban<=0||S.money<POACH_COST?'disabled ':'')+'onclick="shopAct(\'poach\',\''+esc(p.name)+'\')">引き抜く('+yen(POACH_COST)+'・手番1・見こみ'+Math.round(poachChance(p)*100)+'%)</button>':'')+'</div></div></div>'});
+    h+='</div>';
+  }else h+='<div style="color:#b9ab90">今は、知った顔はおらん。</div>';
+  return h;
+}
+function candAct(k,gid){const msg=k==='talk'?candTalk(gid):candHire(gid);if(msg){view.netaMsg=msg;view.netaGid=view.gid||('ura:'+view.id)}render()}
+function shopAct(k,name){const msg=k==='talk'?talkTo(name):poach(name);if(msg){view.netaMsg=msg;view.netaGid=view.gid||('ura:'+view.id)}render()}
+function shopPanel(x){
+  const gid=x.gid,o=S.shima[x.sid].owner;
+  if(!view.entered){view.entered=true;if(shopOpen(x.sh.kind)){const m=takeNeta(gid);if(m){view.netaMsg=m;view.netaGid=gid}}}
+  let h='<h3>'+esc(x.sh.name)+' <span style="font-size:14px;font-weight:normal">'+esc(def(x.sid).name)+'・'+(o?gangTag(o):'だれのシマでもない')+'</span></h3>';
+  h+=shopExtras(gid,x.sh.kind,x.town);
+  if(shopOpen(x.sh.kind)){
+    if(x.sh.kind==='bakuchi'){const done=S.bakuchiMonth===S.turn;h+='<div class="row"><button class="main" '+(done||S.teban<=0?'disabled':'')+' onclick="openBakuchi()">この旬、賭場を開く(手番1)</button></div>'}
+    if(x.sh.kind==='tokoya')h+='<div class="row"><button '+tb()+'onclick="rumor()">うわさを聞く(200円・手番1)</button></div>';
+    if(!(S.shopClosed&&S.shopClosed[gid]>=S.turn))h+=shinogiPanel(x);
+  }else if(S.shima[x.sid].owner===P())h+=shinogiPanel(x);
+  h+='<div class="row"><button onclick="go({screen:\'shima\',id:\''+x.sid+'\'})">店を出る</button></div>';
+  openPanel(h);
+}
+// ===== 終わりの画面・番付・記録(v10) =====
+function banzukeTable(){
+  const rows=banzuke();
+  return '<table><tr><th>番付</th><th>組</th><th>貫禄</th><th></th></tr>'+rows.map((r,i)=>'<tr'+(r.me?' style="color:#e8c27a;font-weight:bold"':'')+'><td>'+(BANZUKE_NAMES[Math.min(i,4)])+(i>=4?(i-3):'')+'</td><td>'+esc(r.name)+(r.me?'(自分)':'')+'</td><td>'+r.kan+'</td><td>'+(r.fell?'途中で倒れた':'')+'</td></tr>').join('')+'</table>';
+}
+function endPanel(){
+  const R=S.result||{};
+  let h='<h3>'+(chal()?'挑戦 ― '+esc(S.chalResult||'失敗'):(S.ended?'完':'おしまい')+' ― '+esc(R.title||''))+'</h3><div>'+esc((S.log.find(t=>/時代が終わった|失った|ちりぢり/.test(t))||S.log[0]||'').replace(/^昭和\S+ /,''))+'</div>';
+  if(chal())h+='<div style="margin:4px 0;font-size:18px">挑戦「'+esc(chal().name)+'」:<b style="color:'+(S.chalResult==='成功'?'#e8c27a':'#e07060')+'">'+esc(S.chalResult||'失敗')+'</b></div>';
+  h+='<div style="margin:4px 0">貫禄 <b style="color:#e8c27a">'+(R.kan||0)+'</b>。呉・広島の顔役番付で '+(R.of||0)+'組のうち <b>'+(R.rank||0)+'番目</b>'+(R.fell?'(途中で倒れた)':'')+'。</div>';
+  h+='<div style="font-size:13px;color:#b9ab90">1番目=大親分(大勝ち)、2〜3番目=顔役(勝ち)、それより下=下っぱ(負け)</div>';
+  if(window.MP&&S.mp)h+=MP.endHtml();
+  h+='<div style="font-weight:bold;margin-top:4px">呉・広島の顔役番付</div>'+banzukeTable();
+  h+='<div class="row"><button class="main" onclick="showNenpyo()">組の歴史(年表)</button><button onclick="showRecords()">歴代の記録</button><button onclick="showBook()">人物帳を見る</button><button onclick="topMenu=\'top\';go({screen:\'title\'})">トップへ</button></div>';
+  openPanel(h);
+}
+function showRecords(){
+  let R=[];try{R=JSON.parse(localStorage.getItem(RECORD_KEY)||'[]')}catch(e){}
+  let h='<h3>歴代の記録(貫禄の多い順・10回分)</h3>';
+  h+=R.length?'<table><tr><th></th><th>組</th><th>組長</th><th>始め方</th><th>終わり</th><th>貫禄</th><th>番付</th></tr>'+R.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.boss||'')+'</td><td>'+esc(r.start||'')+'</td><td>'+esc(r.end)+(r.fell?'(倒れた)':'')+'</td><td>'+r.kan+'</td><td>'+r.rank+'/'+r.of+' '+esc(r.title)+'</td></tr>').join('')+'</table>':'<div>まだ記録はない。</div>';
+  openPanel(h);
+}
+function showKan(){
+  openPanel('<h3>貫禄 '+kanOf(P())+'</h3><div style="font-size:13px;color:#b9ab90">殴りこみに勝つ+5/追い返す+3/つとめを終える+3/季節の終わりにシマ1つ+1/建て替え+5・+10/最後の資金1万円ごと+1(30まで)。シマを取られる−5/死ぬ−3/抜ける−1/手入れ−2/縁切り−10。</div><div style="font-weight:bold;margin-top:4px">今の番付</div>'+banzukeTable()+'<div style="font-weight:bold;margin-top:6px">最近の出入り</div>'+((S.kanHist||[]).map(t=>'<div>'+esc(t)+'</div>').join('')||'<div>まだない。</div>'));
+}
+// ===== タイトル画面(v09) =====
+// ===== トップ画面(v13:相撲ゲームと同じ形)=====
+let topMenu='top';
+const CHALLENGES=[
+ {id:'c1',name:'呉のシマを5つ',desc:'広能組で、昭和24年12月の終わりまでに呉のシマを5つ持て',opt:{type:'A',gang:'hirono'},dl:[1949,12],early:true,check:()=>ownedBy(P()).filter(d=>d.town==='kure').length>=5},
+ {id:'c2',name:'愚連隊から組へ',desc:'呉の愚連隊で、昭和22年12月の終わりまでに「組」を名乗れ',opt:{type:'C',town:'kure'},dl:[1947,12],early:true,check:()=>!S.gurentai},
+ {id:'c3',name:'親を立てて貫禄200',desc:'山守組から独立し、昭和31年2月まで親の組と縁を切らずに、貫禄200をこえろ',opt:{type:'B',parent:'yamamori'},dl:[1956,2],early:false,check:()=>parentOK()&&kanOf(P())>=200},
+];
+function chal(){return S&&S.challenge?CHALLENGES.find(c=>c.id===S.challenge):null}
+function checkChallenge(){
+  const c=chal();if(!c||S.chalResult)return;
+  const past=S.y>c.dl[0]||(S.y===c.dl[0]&&S.m>c.dl[1]);
+  if(c.early&&c.check()){S.chalResult='成功'}
+  else if(past||S.gameover){S.chalResult=c.check()?'成功':'失敗'}
+  if(S.chalResult){addLog('挑戦「'+c.name+'」は'+S.chalResult+'。');if(!S.gameover){S.gameover=true;S.ended=true}}
+}
+function topItem(lab,desc,fn,dis){return '<div class="tmi'+(dis?' dis':'')+'" onclick="'+fn+'"><span class="dia">◆</span><span class="tml">'+lab+'</span><span class="tmd">'+desc+'</span></div>'}
+function renderTitle(){
+  closePanel();$('layer').innerHTML='';$('back').style.display='none';
+  setBg('title.jpg','');$('title').style.display='none';$('bar').style.visibility='hidden';
+  const can=S&&!S.gameover&&S.turn>0;
+  let m='';
+  if(topMenu==='top'){
+    m+=topItem('一人で','ひとりで組を動かす',"if(window.MP)MP.clear();topMenu='solo';render()");
+    m+=topItem('二人で','ふたりで別々の組を動かし、同じ番付で戦う',"mpTop()");
+    m+=topItem('挑戦','期限つきの目標に挑む('+CHALLENGES.length+' つ)',"topMenu='chal';render()");
+    m+=topItem('続きから',can?esc(gname(P()))+'・'+nengo():'この端末の保存から(今はない)',can?"go({screen:'zentai'})":"topNote('続きから','続きの保存がない。')",!can);
+  }else if(topMenu==='solo'){
+    m+='<div class="tmi back" onclick="topMenu=\'top\';render()">← 戻る</div>';
+    m+=topItem('小さな組の組長','広能組・上田組・新開組から',"startScreen('A')");
+    m+=topItem('大きな組から独立','親は山守組・土居組・村岡組・大友連合会',"startScreen('B')");
+    m+=topItem('愚連隊','呉か広島の焼け跡から、3人で',"startScreen('C')");
+    m+=topItem('山守組の幹部','7人から選び、山守の無理難題をこなして上をめざす',"startScreen('D')");
+  }else if(topMenu==='chal'){
+    m+='<div class="tmi back" onclick="topMenu=\'top\';render()">← 戻る</div>';
+    CHALLENGES.forEach(c=>{m+=topItem(c.name,c.desc,"startChallenge('"+c.id+"')")});
+  }
+  $('top').innerHTML='<div class="tleft"><div class="tlogo">呉-21</div><div class="tsub">昭和二十一年 呉 <span>×</span> 組の勢力争い</div><div class="tmenu">'+m+'</div>'+
+    '<div class="tfoot"><button onclick="topSettings()">⚙ 設定</button><button onclick="appUpdate()">⟳ アプリ更新</button><button onclick="topRecords()">歴代の記録</button></div></div>'+
+    '<div class="tcredit">背景:呉の夜景(昭和21年のイメージ)</div><div id="tpop"></div>';
+  $('top').style.display='block';
+}
+function topPop(h){const t=$('tpop');t.innerHTML='<div class="tpopin"><button class="closebtn" onclick="$(\'tpop\').innerHTML=\'\'">とじる</button>'+h+'</div>'}
+function topNote(t,b){topPop('<h3>'+esc(t)+'</h3><div>'+esc(b)+'</div>')}
+function topRecords(){let R=[];try{R=JSON.parse(localStorage.getItem(RECORD_KEY)||'[]')}catch(e){}
+  topPop('<h3>歴代の記録</h3>'+(R.length?'<table><tr><th></th><th>組</th><th>始め方</th><th>終わり</th><th>貫禄</th><th>番付</th></tr>'+R.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.start||'')+(r.chal?'(挑戦:'+esc(r.chal)+')':'')+'</td><td>'+esc(r.end)+(r.fell?'(倒れた)':'')+'</td><td>'+r.kan+'</td><td>'+r.rank+'/'+r.of+' '+esc(r.title)+'</td></tr>').join('')+'</table>':'<div>まだ記録はない。</div>'))}
+function settings(){try{return JSON.parse(localStorage.getItem('jingi_settings')||'{}')}catch(e){return {}}}
+function applySettings(){document.body.classList.toggle('big',!!settings().big)}
+function setBig(v){const o=settings();o.big=!!v;localStorage.setItem('jingi_settings',JSON.stringify(o));applySettings();topSettings()}
+function clearSave(){if(!confirm('保存を消しますか?(歴代の記録は残ります)'))return;try{localStorage.removeItem(SAVE_KEY);OLD_KEYS.forEach(k=>localStorage.removeItem(k))}catch(e){}S=null;topMenu='top';render()}
+// v33:アプリ更新(いちばん新しい版を探して移る。保存は引き継がれる)
+async function appUpdate(){
+  const show=m=>topPop('<h3>アプリ更新</h3><div>'+m+'</div><div style="font-size:13px;color:#b9ab90;margin-top:6px">いまの版:'+VERSION+'</div>');
+  show('新しい版があるか、調べています…');
+  let j=null;
+  try{const r=await fetch('latest.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;j=await r.json()}catch(e){show('つながりません。電波のある所で、もう一度ためしてください。');return}
+  const nv=parseInt(String(j.version||'').replace(/\D/g,''),10),mv=parseInt(VERSION.replace(/\D/g,''),10);
+  if(nv>mv&&j.file&&/^jingi_v\d+\.html$/.test(j.file)){show('新しい版 '+esc(j.version)+' があります。移ります。(保存は引き継がれます)');setTimeout(()=>{location.href=j.file+'?u='+Date.now()},700)}
+  else{show('いま、いちばん新しい版です。ファイルを読みなおします。');setTimeout(()=>{location.href=location.pathname+'?u='+Date.now()},700)}
+}
+function topSettings(){const big=!!settings().big;
+  topPop('<h3>設定</h3><div class="row" style="align-items:center">文字の大きさ <button style="'+(big?'':'background:#7a1f16')+'" onclick="setBig(false)">ふつう</button><button style="'+(big?'background:#7a1f16':'')+'" onclick="setBig(true)">大きめ</button></div><div class="row"><button onclick="appUpdate()">⟳ アプリ更新</button><button onclick="clearSave()">保存を消す</button></div><div style="font-size:13px;color:#b9ab90;margin-top:6px">'+VERSION+' / 金額や確率は推定の仮の値です。</div>')}
+function startChallenge(id){
+  const c=CHALLENGES.find(x=>x.id===id);if(!c)return;
+  if(S&&S.turn>0&&!S.gameover&&!confirm('今のゲームを捨てて、挑戦を始めますか?'))return;
+  topMenu='top';newGame(c.opt);S.challenge=c.id;addLog('挑戦「'+c.name+'」:'+c.desc+'。');save();go({screen:'zentai'});
+}
+// ===== 始め方を選ぶ画面 =====
+let pick0={type:null};
+function startScreen(t){pick0={type:t||null};view={screen:'start'};closePanel();render()}
+// A で選べるのは小さな組だけ。大きな組は B(独立)の親としてだけ選べる
+const SMALL_GANGS=['hirono','ueda','shinkai'], BIG_GANGS=['yamamori','doi','muraoka','otomo_r']; // v11:広島の組ももどした
+function startGangs(t){return t==='A'?SMALL_GANGS:BIG_GANGS}
+function renderStart(){
+  $('layer').innerHTML='';$('back').style.display='none';
+  setBg('kure_mono.jpg','始め方を選ぶ');$('title').style.display='';
+  $('bar').style.visibility='hidden';
+  if(pick0.type!=='B'||pick0.parent!=='yamamori')pick0={type:'B',parent:'yamamori'};
+  const t=pick0.type;
+  let h='<h3>どこから始めるか(昭和21年)</h3><div class="row">';
+  [['B','山守組から独立して、組を大きくする','昭和21年の呉。山守組の親分に頭を下げ、のれん分けで小さな組を立てる。組員は3人だけ。毎月、上納金と、山守組の親分衆からの無理難題がある。こなして信用を貯め、シマと人を増やす。山守組の中では争わない。広能たち幹部と兄弟盃も交わせる。']]
+   .forEach(([k,a,b])=>{h+='<button style="text-align:left;max-width:24%;'+(t===k?'background:#7a1f16':'')+'" onclick="pick0={type:\''+k+'\'};renderStart()"><b>'+a+'</b><br><small>'+b+'</small></button>'});
+  h+='</div>';
+  if(t==='A'){
+    h+='<div style="margin-top:8px">'+(t==='A'?'小さな組を選ぶ:':'親にする大きな組を選ぶ:')+'</div><div class="row">';
+    startGangs(t).forEach(g=>{
+      const sel=(t==='A'?pick0.gang:pick0.parent)===g;
+      h+='<button data-g="'+g+'" style="text-align:left;max-width:24%;border-left:5px solid '+GANG_DEF[g].color+';'+(sel?'background:#5a4430':'')+'" onclick="pick0.'+(t==='A'?'gang':'parent')+'=\''+g+'\';renderStart()"><b>'+GANG_DEF[g].name+'</b>('+(GANG_DEF[g].town==='kure'?'呉':'広島')+')<br><small>'+GANG_DEF[g].desc+'</small></button>'});
+    h+='</div>';
+  }
+  if(t==='D'){
+    h+='<div style="margin-top:8px">だれで始めるか:</div><div class="row">';
+    Object.keys(D_WHO).forEach(n=>{const sel=pick0.who===n;h+='<button data-w="'+n+'" style="text-align:left;max-width:32%;'+(sel?'background:#5a4430':'')+'" onclick="pick0.who=\''+n+'\';renderStart()"><b>'+n+'</b>(信用'+D_WHO[n].shin+')<br><small>'+D_WHO[n].desc+'</small></button>'});
+    h+='</div>';
+  }
+  if(t==='C'){
+    h+='<div style="margin-top:8px">どこの焼け跡から:</div><div class="row">';
+    [['kure','呉'],['hiro','広島']].forEach(([k,a])=>{h+='<button style="'+((pick0.town||'kure')===k?'background:#5a4430':'')+'" onclick="pick0.town=\''+k+'\';renderStart()">'+a+'</button>'});
+    h+='</div>';
+  }
+  const ready=t&&(t==='C'||(t==='A'&&pick0.gang)||(t==='B'&&pick0.parent)||(t==='D'&&pick0.who));
+  if(ready){
+    const BOSS={shinkai:'新開宇市',hirono:'広能昌三',yamamori:'山守義雄',doi:'土居清',ueda:'上田透',muraoka:'村岡常夫',otomo_r:'大友長次'};
+    const dn=t==='A'?GANG_DEF[pick0.gang].name:t==='B'?'新田組':t==='D'?pick0.who.slice(0,2)+'一家':'愚連隊';
+    const db=t==='A'?BOSS[pick0.gang]||'':t==='B'?'新田 勝':t==='D'?pick0.who:'大友 勝利';
+    h+='<div class="row" style="align-items:center">組の名前 <input id="inName" value="'+esc(pick0.name||dn)+'" style="font:inherit;width:9em"> 組長の名前 <input id="inBoss" value="'+esc(pick0.boss||db)+'" placeholder="名前を入れる" style="font:inherit;width:9em"></div>';
+    h+='<div class="row"><button class="main" onclick="doStart()">この始め方で始める</button></div>';
+  }
+  h+='<div class="row"><button onclick="topMenu=(window.MP&&MP.pending())?\'top\':\'solo\';if(window.MP&&MP.pending())MP.clear();go({screen:\'title\'})">← トップにもどる</button>'+(S&&!S.gameover&&S.turn>0?'<button onclick="go({screen:\'zentai\'})">今のゲームにもどる</button>':'')+'</div>';
+  openPanel(h,true);
+  $('panel').style.maxHeight='92%';
+  if(window.MP)MP.blockPicks();
+}
+function doStart(){
+  const name=($('inName').value||'').trim().slice(0,12), boss=($('inBoss').value||'').trim().slice(0,12);
+  const opt={nan:pick0.type==='B',type:pick0.type,gang:pick0.gang,parent:pick0.parent,town:pick0.town||'kure',who:pick0.who,name:name,boss:pick0.type==='D'?pick0.who:(boss||undefined)};
+  if(window.MP&&!MP.checkStart(opt))return;
+  if(S&&S.turn>0&&!S.gameover&&!MP.pending()&&!confirm('今のゲームを捨てて、新しく始めますか?'))return;
+  topMenu='top';newGame(opt);save();if(window.MP)MP.afterStart(opt);$('panel').style.maxHeight='';
+  go({screen:'zentai'});
+}
+
+$('bZentai').onclick=()=>{const v=view;const cur=v.screen==='town'?v.town:(v.screen==='shima'?def(v.id).town:'kure');go({screen:'town',town:cur==='kure'?'hiro':'kure'})};
+$('bGumi').onclick=()=>go({screen:'gumi'});
+$('bNext').onclick=()=>{if(S&&S.evq&&S.evq.length&&!S.gameover){showEv();return}if(window.MP&&MP.on()){MP.next();return}nextJun(false)}; // v17:出来事に答えてから進む
+$('bMenu').onclick=()=>openPanel('<h3>メニュー</h3><div>'+VERSION+' / 金額や確率は推定の仮の値です。昭和31年2月で終わり、貫禄(ポイント)で呉・広島の顔役番付が決まります。旬(上旬・中旬・下旬)ごとに手番を使い、お金は下旬の終わりに1か月分を計算します。</div><div class="row"><button onclick="showKan()">貫禄と番付</button><button onclick="showHachinin()">山守と七人</button><button onclick="showRecords()">歴代の記録</button><button onclick="showBook()">人物帳</button><button onclick="showNenpyo()">年表</button><button onclick="showLogAll()">これまでの出来事</button><button onclick="topMenu=\'top\';go({screen:\'title\'})">トップ画面へ</button></div>');
+$('back').onclick=()=>{const v=view;
+  if(v.screen==='shima')go({screen:'town',town:def(v.id).town});
+  else if(v.screen==='hako')go({screen:'town',town:'kure'});
+  else if(v.screen==='bld')go({screen:'hako'});
+  else if(v.screen==='shop'){const x=shopByGid(v.gid);go({screen:'shima',id:x?x.sid:'k_nakadori'})}
+  else go({screen:'zentai'});};
+
+window.JINGI={nanOn,nanNew,nanAnswer,nanPanel,nanCheck,nanCall,broPledge,broCan,broList,broAct,famGang,showOyabun,shimaTagInfo,tagMk,faceSrc,bossOf,yamaCall,MOOD_IMG,EVENTS,evCheck,evChoose,evNext,showEv,setDanger,dangerOn,doHide,doMachibuse,dangerJun,dangerPanel,kuchi,KUCHI,killNamed,setTruce,inTruce,doShinogi,setShopMk,buyShop,harass,shinogiMonth,ledgerHtml,SHINOGI,showNenpyo,isNenpyo,makeCands,candAt,candHire,candTalk,mySakazuki,betrayal,yearPass,naitsuDo,sakaKawasu,ensureStats,D_WHO,HACHININ,dAnswer,dRank,dIndep,dRebel,dKao,showHachinin,dNewOrder,CHALLENGES,startChallenge,checkChallenge,get topMenu(){return topMenu},allShops,peopleAt,computeWhere,makeNeta,netaAt,takeNeta,talkTo,poach,setYoru,SHOPS,setAI:v=>{AI_ATK=v},autoplay,banzuke,kanOf,finishKan,showRecords,nextJun,tebanMax,useTeban,guardShima,buyOffice,buyCar,setTsuke,setJob,setSashi,doMimai,doIwai,monthlyCosts,get S(){return S},BLD,SHIMA_DEF,GANG_DEF,FILM_ROWS,go,render,newGame,startScreen,attack,nextMonth,showBook};
+applySettings();load();view={screen:'title'};render();
+</script>
+<script>
+"use strict";
+// ===== v20:二人で遊ぶ =====
+// 二人相撲と同じ GitHub Gist のしくみ(同じ鍵 gsmTok)。ふたりはそれぞれ自分の呉・広島を動かし、旬の終わりをそろえて進む。
+// 2人のあいだは「殴りこみ」(貫禄・手の数・運で勝ち負け)と「手打ち」。最後は同じ番付に並ぶ。数値はすべて推定の仮の値。
+const MP=(()=>{
+ const MOCK=/mpmock/.test(location.hash), POLL=MOCK?200:4000, WAIT_MAX=10*60*1000;
+ const TRUCE_TURNS=12, ATK_COST=1000, LOOT_MAX=4000;
+ const tok=()=>{try{return localStorage.getItem('gsmTok')||''}catch(e){return ''}};
+ const J=s=>{try{return JSON.parse(s||'{}')}catch(e){return {}}};
+ const T={
+  h(){return {Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json','Content-Type':'application/json'}},
+  wrap(f){const o={};for(const k in f)o[k]={content:f[k]};return o},
+  async create(files){
+   if(MOCK){const id='m'+Math.random().toString(36).slice(2,8);localStorage.setItem('mpmock_'+id,JSON.stringify(files));return id}
+   const r=await fetch('https://api.github.com/gists',{method:'POST',headers:T.h(),body:JSON.stringify({description:'呉-21 二人で',public:false,files:T.wrap(files)})});
+   if(!r.ok)throw new Error('部屋を作れませんでした('+r.status+')');return (await r.json()).id},
+  async read(id){
+   if(MOCK){const s=localStorage.getItem('mpmock_'+id);if(!s)throw new Error('合言葉が見つかりません');return JSON.parse(s)}
+   const r=await fetch('https://api.github.com/gists/'+id+'?t='+Date.now(),{headers:T.h(),cache:'no-store'});
+   if(r.status===404)throw new Error('合言葉が見つかりません');if(!r.ok)throw new Error('読めませんでした('+r.status+')');
+   const j=await r.json(),o={};for(const k in j.files){const f=j.files[k];o[k]=f.truncated?await (await fetch(f.raw_url,{cache:'no-store'})).text():f.content}return o},
+  async write(id,files){
+   if(MOCK){const o=JSON.parse(localStorage.getItem('mpmock_'+id)||'{}');Object.assign(o,files);localStorage.setItem('mpmock_'+id,JSON.stringify(o));return}
+   const r=await fetch('https://api.github.com/gists/'+id,{method:'PATCH',headers:T.h(),body:JSON.stringify({files:T.wrap(files)})});
+   if(!r.ok)throw new Error('書けませんでした('+r.status+')')}
+ };
+ let F=null;            // 始める前の状態 {role,id,host}
+ let busy=false, wq=Promise.resolve(), timer=null, labelSet=false;
+ const on=()=>!!(S&&S.mp&&S.mp.on);
+ const mine=()=>S.mp.role==='host'?'host.json':'guest.json';
+ const theirs=()=>S.mp.role==='host'?'guest.json':'host.json';
+ function power(){return free().reduce((a,m)=>a+m.ude,0)+ownedBy(P()).length*15}
+ function snap(){const m=S.mp.my;m.name=gname(P());m.boss=(S.members.find(x=>x.boss)||{}).name||'';m.kan=kanOf(P());m.money=Math.round(S.money);
+  m.shima=ownedBy(P()).length;m.mems=alive().length;m.pw=power();m.t=S.turn;m.ts=Date.now()}
+ function flush(){if(!on())return wq;snap();const body=JSON.stringify(S.mp.my);const id=S.mp.id,f=mine();
+  wq=wq.then(()=>T.write(id,{[f]:body})).then(()=>{if(on())S.mp.err=''}).catch(e=>{if(on())S.mp.err=String(e.message||e)});return wq}
+ function hurtOne(){const f=free().filter(m=>!m.boss);if(!f.length)return '';const m=pick(f);m.st='けが';m.heal=ri(2,4);m.post=null;return m.name}
+ const nid=()=>S.mp.role[0]+S.turn+'_'+(S.mp.seq=(S.mp.seq||0)+1);
+ const truceOn=()=>on()&&S.mp.truceUntil>=S.turn;
+ function hist(t){S.mp.hist=S.mp.hist||[];S.mp.hist.unshift(nengo()+' '+t);S.mp.hist=S.mp.hist.slice(0,12);addLog('【二人】'+t)}
+
+ // ---- 相手の殴りこみに答える(守る側が決める) ----
+ function resolve(a){
+  const o=S.mp.other, id=a.id; let res={};
+  if(truceOn()){res={win:'void'};hist(o.name+'が殴りこんできたが、手打ちのさいちゅうで引き上げた。')}
+  else{
+   const sA=a.pw*(0.6+a.roll*0.8), sD=(power()+S.teban*5)*1.15*(0.6+rnd()*0.8);
+   if(sA>sD){const loot=Math.max(0,Math.min(Math.round(S.money*0.25),LOOT_MAX));S.money-=loot;addKan(P(),-3,'二人:'+o.name+'に殴りこまれた');
+    const h=hurtOne();res={win:'att',loot};hist(o.name+'に殴りこまれ、'+yen(loot)+'を持っていかれた'+(h?'。'+h+'がけが。':'。'))}
+   else{addKan(P(),3,'二人:'+o.name+'を追い返した');res={win:'def'};hist(o.name+'の殴りこみを追い返した。')}
+  }
+  S.mp.my.res=S.mp.my.res||{};S.mp.my.res[id]=res;S.mp.done['in:'+id]=1;
+  const k=Object.keys(S.mp.my.res);if(k.length>20)delete S.mp.my.res[k[0]];
+ }
+ // ---- 自分の殴りこみの結果を受けとる ----
+ function applyRes(id,r){
+  const o=S.mp.other;S.mp.done['out:'+id]=1;
+  if(r.win==='att'){S.money+=r.loot||0;addKan(P(),5,'二人:'+o.name+'に殴りこみで勝った');hist(o.name+'に殴りこんで勝ち、'+yen(r.loot||0)+'を取った。')}
+  else if(r.win==='def'){addKan(P(),-3,'二人:'+o.name+'に追い返された');const h=hurtOne();hist(o.name+'に追い返された'+(h?'。'+h+'がけが。':'。'))}
+  else hist(o.name+'は手打ちのさいちゅうで、殴りこみは空振りに終わった。');
+ }
+ function process(){
+  const o=S.mp.other;if(!o||!o.name)return;
+  let changed=false;
+  (o.atk||[]).forEach(a=>{if(!S.mp.done['in:'+a.id]){resolve(a);changed=true}});
+  Object.keys(o.res||{}).forEach(id=>{if(S.mp.out[id]&&!S.mp.done['out:'+id]){applyRes(id,o.res[id]);changed=true}});
+  // 手打ち
+  const tr=o.tr||{};
+  if(tr.offer&&!S.mp.done['tr:'+tr.offer]){S.mp.truceIn=tr.offer;}
+  (tr.ok||[]).forEach(id=>{if(S.mp.truceOut===id&&!S.mp.done['tro:'+id]){S.mp.done['tro:'+id]=1;S.mp.truceUntil=S.turn+TRUCE_TURNS;S.mp.truceOut=null;hist(o.name+'と手打ちをした。'+TRUCE_TURNS+'旬は殴りこめない。');changed=true}});
+  (tr.no||[]).forEach(id=>{if(S.mp.truceOut===id&&!S.mp.done['tro:'+id]){S.mp.done['tro:'+id]=1;S.mp.truceOut=null;hist(o.name+'は手打ちを断った。');changed=true}});
+  if(changed){flush();save()}
+  return changed;
+ }
+ function canAdvance(){
+  const m=S.mp.my,o=S.mp.other;if(!o||S.gameover||!m.rd||S.mp.adv)return false;
+  return o.fin||o.t>m.t||(o.t===m.t&&o.rd);
+ }
+ function advance(){
+  const m=S.mp.my;S.mp.adv=1;m.rd=0;S.mp.waitSince=0;
+  try{nextJun(false)}finally{S.mp.adv=0}
+  flush();save();ui();
+ }
+ async function poll(){
+  if(!on()||busy)return;busy=true;
+  try{
+   const f=await T.read(S.mp.id);if(!on())return;
+   const o=J(f[theirs()]);S.mp.other=o.name?o:null;S.mp.lastRx=Date.now();S.mp.err='';
+   if(S.mp.other){process();if(canAdvance())advance()}
+  }catch(e){if(on())S.mp.err=String(e.message||e)}
+  finally{busy=false;if(on())ui()}
+ }
+ function startPoll(){clearInterval(timer);timer=setInterval(()=>{if(on())poll()},POLL);poll()}
+ // ---- ボタン・画面 ----
+ function waitingText(){const m=S.mp.my;return m.rd&&!S.gameover}
+ function ui(){
+  const b=document.getElementById('bMp'),n=document.getElementById('bNext');if(!b||!n)return;
+  if(!on()){b.style.display='none';if(labelSet){n.textContent='旬を進める';labelSet=false}return}
+  const o=S.mp.other;
+  b.style.display='';b.textContent='二人'+(!o?'?':waitingText()?'…':'')+(truceOn()?'♦':'');b.title=!o?'相手が加わるのを待っています':waitingText()?'相手の準備待ち':truceOn()?'手打ち中':'';
+  if(waitingText()){n.textContent='相手を待っています…';labelSet=true}
+  else if(labelSet){n.textContent='旬を進める';labelSet=false}
+  const p=document.getElementById('panel'),shown=p.classList.contains('show'),mpOpen=shown&&p.querySelector('#mpMark');
+  if(S.mp.truceIn&&!S.mp.done['tr:'+S.mp.truceIn]&&(!shown||mpOpen)){showTruceOffer();return}
+  if(mpOpen)showPanel(true);
+ }
+ function showTruceOffer(){const o=S.mp.other,id=S.mp.truceIn;
+  openPanel('<h3>手打ちの申し出</h3><div>'+esc(o.name)+'から、手打ちの申し出がきている。受ければ'+TRUCE_TURNS+'旬は、おたがい殴りこめない。</div><div class="row"><button class="main" onclick="MP.answer(true)">受ける</button><button onclick="MP.answer(false)">断る</button></div>')}
+ function answer(yes){const id=S.mp.truceIn;if(!id)return;S.mp.done['tr:'+id]=1;S.mp.truceIn=null;
+  const t=S.mp.my.tr=S.mp.my.tr||{ok:[],no:[]};t.ok=t.ok||[];t.no=t.no||[];
+  if(yes){t.ok.push(id);S.mp.truceUntil=S.turn+TRUCE_TURNS;hist(S.mp.other.name+'の申し出で手打ちをした。'+TRUCE_TURNS+'旬は殴りこめない。')}else{t.no.push(id);hist(S.mp.other.name+'の手打ちを断った。')}
+  flush();save();closePanel();ui()}
+ function showPanel(keep){
+  if(!on())return;const o=S.mp.other,m=S.mp.my;
+  let h='<h3>二人で遊ぶ<span id="mpMark"></span></h3><div style="font-size:13px;color:#b9ab90">部屋の合言葉:<b style="user-select:all;color:#e8c27a">'+esc(S.mp.id)+'</b>('+(S.mp.role==='host'?'親':'子')+')</div>';
+  if(!o)h+='<div style="margin:6px 0">相手が加わるのを待っています。合言葉を相手に教えてください。</div>';
+  else{
+   h+='<table style="margin:6px 0"><tr><th></th><th>自分</th><th>相手</th></tr>'+
+    '<tr><td>組</td><td>'+esc(gname(P()))+'</td><td>'+esc(o.name)+'</td></tr>'+
+    '<tr><td>貫禄</td><td>'+kanOf(P())+'</td><td>'+(o.kan||0)+'</td></tr>'+
+    '<tr><td>資金</td><td>'+yen(S.money)+'</td><td>'+yen(o.money||0)+'</td></tr>'+
+    '<tr><td>シマ</td><td>'+ownedBy(P()).length+'</td><td>'+(o.shima||0)+'</td></tr>'+
+    '<tr><td>組員</td><td>'+alive().length+'</td><td>'+(o.mems||0)+'</td></tr>'+
+    '<tr><td>いま</td><td>'+nengo()+(m.rd?'(準備できた)':'')+'</td><td>'+(o.t>m.t?'先に進んでいる':o.rd&&o.t===m.t?'準備できた':'考えている')+'</td></tr></table>';
+   const dis=!(S.teban>0)||truceOn()||S.gameover||S.money<ATK_COST;
+   h+='<div class="row"><button class="main" '+(dis?'disabled ':'')+'onclick="MP.attack()">殴りこむ(手番1・'+yen(ATK_COST)+')</button>'+
+    '<button '+(truceOn()||S.mp.truceOut||S.gameover?'disabled ':'')+'onclick="MP.offerTruce()">手打ちを申し出る</button></div>';
+   if(truceOn())h+='<div style="color:#e8c27a">手打ち中(あと'+(S.mp.truceUntil-S.turn+1)+'旬)</div>';
+   else if(S.mp.truceOut)h+='<div>手打ちの返事を待っています。</div>';
+   h+='<div style="font-size:12px;color:#b9ab90">殴りこみ:こちらの腕とシマの力・手番の余り・運と、相手の力を比べる。勝てば相手の金の一部(上限'+yen(LOOT_MAX)+')と貫禄+5、負ければ貫禄−3とけが人。守る側は少し有利。</div>';
+  }
+  if(S.mp.waitSince&&Date.now()-S.mp.waitSince>WAIT_MAX)h+='<div class="row"><button onclick="MP.leave()">相手を待たずに一人で続ける</button></div>';
+  if(S.mp.err)h+='<div style="color:#e07060">通信:'+esc(S.mp.err)+'</div>';
+  if((S.mp.hist||[]).length)h+='<div style="margin-top:6px;font-size:13px">'+S.mp.hist.map(esc).join('<br>')+'</div>';
+  openPanel(h);
+  if(!keep){}
+ }
+ function attack(){
+  if(!on()||!S.mp.other||!(S.teban>0)||truceOn()||S.gameover||S.money<ATK_COST)return;
+  useTeban();S.money-=ATK_COST;const m=S.mp.my;const a={id:nid(),t:S.turn,roll:rnd(),pw:power()+kanOf(P())};
+  m.atk=(m.atk||[]);m.atk.push(a);if(m.atk.length>20)m.atk.shift();S.mp.out[a.id]=1;
+  addLog('【二人】'+S.mp.other.name+'に殴りこみをかけた。返事を待つ。');flush();save();render();showPanel()}
+ function offerTruce(){if(!on()||!S.mp.other||truceOn()||S.mp.truceOut)return;const id=nid();S.mp.truceOut=id;const t=S.mp.my.tr=S.mp.my.tr||{ok:[],no:[]};t.offer=id;flush();save();showPanel()}
+ function next(){
+  if(S.gameover){nextJun(false);return}
+  if(S.evq&&S.evq.length){showEv();return}
+  if(!S.mp.other){openPanel('<h3>二人で遊ぶ</h3><div>まだ相手が加わっていません。</div>');return}
+  if(S.mp.other.fin){nextJun(false);flush();save();ui();return} // 相手が先に終わったら、待たずに進む
+  const m=S.mp.my;if(m.rd)return showPanel();
+  m.rd=1;m.t=S.turn;S.mp.waitSince=Date.now();flush();save();ui();poll()}
+ function leave(){S.mp.on=0;save();ui();render();closePanel()}
+
+ // ---- 始める前の流れ ----
+ function pending(){return !!F}
+ function clear(){F=null}
+ function tokenBox(){return MOCK||tok()?'':'<div style="margin:6px 0">GitHub の鍵(相撲ゲームの⚙設定で読みこんだ鍵と同じ)を入れてください。<br><input id="mpTok" style="font:inherit;width:90%" placeholder="ghp_… / github_pat_…"> <button onclick="MP.saveTok()">保存</button></div>'}
+ function saveTok(){const v=(document.getElementById('mpTok').value||'').trim();if(!/^(ghp_|github_pat_)\S+$/.test(v)){alert('鍵の形がちがいます。');return}try{localStorage.setItem('gsmTok',v)}catch(e){}top_()}
+ function top_(){
+  const cont=on()&&S.mp.other!==undefined&&!S.gameover;
+  let h='<h3>二人で遊ぶ</h3><div style="font-size:14px">ふたりがそれぞれ自分の組を動かし、旬の終わりをそろえて進みます。ときどき相手の組に殴りこみをかけたり、手打ちをしたりして、最後に同じ番付に並びます。相手の合言葉はGitHub の Gist(二人相撲と同じ鍵)で通信します。</div>'+tokenBox();
+  if(MOCK||tok()){
+   h+='<div class="row"><button class="main" onclick="MP.pickHost()">部屋を作る(親)</button></div>'+
+      '<div class="row">合言葉 <input id="mpCode" style="font:inherit;width:11em"> <button onclick="MP.pickJoin()">加わる(子)</button></div>';
+  }
+  if(cont)h+='<div class="row"><button onclick="topPop(\'\');go({screen:\'zentai\'})">いまの二人ゲームにもどる</button></div>';
+  topPop(h);
+ }
+ function pickHost(){F={role:'host'};topMenu='solo';startScreen('A')}
+ async function pickJoin(){
+  const id=(document.getElementById('mpCode').value||'').trim();if(!id)return;
+  try{const f=await T.read(id);const h=J(f['host.json']);if(!h.name)throw new Error('部屋が見つかりません');
+   F={role:'guest',id,host:h};topMenu='solo';startScreen('A')}
+  catch(e){alert(e.message||e)}
+ }
+ function other0(){return F&&F.role==='guest'?F.host:null}
+ function blockPicks(){
+  const o=other0();if(!o||!o.start)return;
+  document.querySelectorAll('#panel button[data-g]').forEach(b=>{if(o.start.type==='A'&&o.start.gang===b.dataset.g){b.disabled=true;b.title='相手が選んだ組';b.style.opacity=.4}});
+  document.querySelectorAll('#panel button[data-w]').forEach(b=>{if(o.start.type==='D'&&o.start.who===b.dataset.w){b.disabled=true;b.title='相手が選んだ人';b.style.opacity=.4}});
+ }
+ function checkStart(opt){
+  if(!F)return true;const o=other0();
+  if(o&&o.start&&((opt.type==='A'&&o.start.type==='A'&&o.start.gang===opt.gang)||(opt.type==='D'&&o.start.type==='D'&&o.start.who===opt.who))){alert('相手と同じ組・同じ人は選べません。');return false}
+  return true;
+ }
+ function afterStart(opt){
+  if(!F)return;const f=F;F=null;
+  const my={role:f.role,start:{type:opt.type,gang:opt.gang||'',who:opt.who||''},t:S.turn,rd:0,atk:[],res:{},tr:{ok:[],no:[]},fin:0};
+  S.mp={on:1,role:f.role,id:f.id||'',my,other:null,done:{},out:{},hist:[],truceUntil:-1,seq:0};
+  const go_=async()=>{
+   try{snap();
+    if(f.role==='host'){S.mp.id=await T.create({'host.json':JSON.stringify(my),'guest.json':'{}'})}
+    else await T.write(S.mp.id,{'guest.json':JSON.stringify(my)});
+    save();startPoll();ui();showPanel();
+   }catch(e){S.mp.err=String(e.message||e);save();ui();showPanel()}
+  };
+  go_();
+ }
+ function resume(){ui();if(on())startPoll()}
+ // ---- 番付・終わり ----
+ function rows(r){
+  if(!on()||!S.mp.other)return;const o=S.mp.other;
+  if(o.start&&o.start.type==='A'){const i=r.findIndex(x=>x.g===o.start.gang&&!x.me);if(i>=0)r.splice(i,1)}
+  r.push({g:'mp_other',name:o.name+'(相手)',kan:o.kan||0,fell:false,rival:true});
+ }
+ function fin(){if(!on())return;const m=S.mp.my;m.fin=1;m.finKan=kanOf(P());flush()}
+ function endHtml(){
+  if(!on())return '';const o=S.mp.other,m=S.mp.my,k=kanOf(P());
+  let h='<div style="margin:6px 0;padding:4px 6px;border:1px solid #6b5a3a"><b>二人の勝負</b><br>';
+  if(!o)return h+'相手の記録がまだ届いていません。</div>';
+  if(!o.fin)return h+'自分 '+k+' 対 '+esc(o.name)+' (いま'+(o.kan||0)+')。相手の終わりを待っています…</div>';
+  const ok=o.finKan!=null?o.finKan:o.kan;
+  h+=esc(gname(P()))+' 貫禄 <b>'+k+'</b> 対 '+esc(o.name)+' 貫禄 <b>'+ok+'</b> → <b style="color:#e8c27a">'+(k>ok?'勝ち':k<ok?'負け':'引き分け')+'</b></div>';
+  return h;
+ }
+ // 終わった後、相手の終わりが届いたら画面を更新
+ setInterval(()=>{if(on()&&S.gameover&&S.mp.other&&S.mp.other.fin&&!S.mp.shown&&document.getElementById('panel').classList.contains('show')&&/おしまい|完|挑戦/.test(document.getElementById('panel').textContent)){S.mp.shown=1;endPanel()}},1000);
+ document.getElementById('bMp').onclick=()=>showPanel();
+ return {on,pending,clear,top_,saveTok,pickHost,pickJoin,blockPicks,checkStart,afterStart,resume,rows,fin,endHtml,next,attack,offerTruce,answer,leave,poll,ui,showPanel,T,power,truceOn};
+})();
+window.MP=MP;
+window.mpTop=()=>MP.top_();
+window.JINGI.MP=MP;
+MP.resume();
+</script>
+</body>
+</html>
