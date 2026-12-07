@@ -15,7 +15,7 @@ const base=process.env.BASE||'file:///home/claude/jingi_new/';const F=process.en
   await q.screenshot({path:'/tmp/t34_'+nm+'_night.png'});
   console.log(nm,'昼',day.src.split('/').pop(),day.cls,'夜',ni.src.split('/').pop(),ni.cls);
   ck(/nakadori3\.jpg/.test(day.src)&&!/yoru/.test(day.cls),'昼');
-  ck(/nakadori3n\.jpg/.test(ni.src)&&!/yoru/.test(ni.cls),'夜は夜の絵で暗くしない');
+  ck(/nakadori4n\.jpg/.test(ni.src)&&!/yoru/.test(ni.cls),'夜は夜の絵で暗くしない');
   // 夜の絵のないシマ(堺川)は今までどおり
   await q.evaluate(()=>{S.yoru=true;go({screen:'shima',id:'k_sakaigawa'})});await q.waitForTimeout(400);
   const sk=await q.evaluate(()=>document.getElementById('bg').className);ck(/yoru/.test(sk),'堺川は暗くする表示');
