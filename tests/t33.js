@@ -1,6 +1,6 @@
 // v35:呉の繁華街の店が、できる年から出る。3サイズで、シマの地図と店の画面を見る
 const {chromium}=require('playwright');
-const base=process.env.BASE||'file:///home/claude/jingi_new/';const F=process.env.F||'jingi_v35.html';
+const base=process.env.BASE||'file:///home/claude/jingi_new/';const F=process.env.F||'jingi_v36.html';
 (async()=>{
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--allow-file-access-from-files','--disable-dev-shm-usage']});
  const errs=[],fail=[];const ck=(c,m)=>{if(!c)fail.push(m)};
