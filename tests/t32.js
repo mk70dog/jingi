@@ -1,6 +1,6 @@
 // v34:Firebase Realtime Database(REST)で2つの画面がつながる。本物の代わりに、同じ約束ごと(PUT/GET/PATCH/DELETE)の にせサーバーを使う
 const {chromium}=require('playwright');const fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
-const src='/home/claude/jingi_new/';const F=process.env.F||'jingi_v34.html';
+const src=process.env.SRC||'/home/claude/jingi/';const F=process.env.F||'jingi_v34.html';
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'jg'));
 for(const f of [F,'img','assets','data'])if(fs.existsSync(src+f))fs.symlinkSync(src+f,path.join(dir,f));
 // にせ RTDB:/rooms/<id>.json を、木として持つ
