@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});let f=0;
+for(const [w,h] of [[1133,744],[744,1133],[844,390]]){const p=await b.newPage({viewport:{width:w,height:h}});const e=[];p.on('pageerror',x=>e.push(x.message));p.on('dialog',d=>d.accept());
+await p.goto('file:///home/claude/jingi/jingi_v80.html');await p.waitForTimeout(300);
+const r=await p.evaluate(()=>{startScreen('B');pick0.oya='坂井鉄也';renderStart();$('inBoss').value='加藤 隆';const st=document.body.textContent.includes('子分3人');doStart();go({screen:'town',town:'kure'});const a=document.querySelector('.info').innerText;addKan(P(),70,'t');const s=Object.keys(S.shima).filter(k=>!S.shima[k].owner&&def(k));S.shima[s[0]].owner=P();S.teban=3;nanIndep();render();return {st,a,b:document.querySelector('.info').innerText}});
+const ok=r.st&&/子分 3人/.test(r.a)&&/組員 3人/.test(r.b)&&!e.length;if(!ok)f++;console.log(w,h,ok,e.length?e:'');await p.close()}console.log('fail',f);await b.close()})()
