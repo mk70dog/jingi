@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});let fail=0;
 for(const [w,h] of [[1133,744],[744,1133],[844,390]]){const p=await b.newPage({viewport:{width:w,height:h}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
-await p.goto('file:///home/claude/jingi/jingi_v84.html');await p.waitForTimeout(400);
+await p.goto('file:///home/claude/jingi/jingi_v85.html');await p.waitForTimeout(400);
 const r=await p.evaluate(()=>{const out={};const names=Object.keys(OYA_FX);
  startScreen('B');const txt=document.body.textContent;out.desc=names.every(n=>txt.includes(OYA_FX[n].desc));
  for(const n of names){newGame({type:'B',parent:'yamamori',oya:n,nan:true,name:'たけ組',boss:'武田'});
